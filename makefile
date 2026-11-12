@@ -93,6 +93,8 @@ $(MAINTEXFILE) : $(SUBTEXFILES) $(BIBFILES)
 %.dvi:			%.tex
 				$(COPY);$(LATEX) $<
 				egrep -c $(RERUNBIB) $*.log && ($(BIBTEX) $*;$(COPY);$(LATEX) $<) ; true
+				makeglossaries $*
+				$(LATEX) $<
 				egrep $(RERUN) $*.log && ($(COPY);$(LATEX) $<) ; true
 				egrep $(RERUN) $*.log && ($(COPY);$(LATEX) $<) ; true
 				if cmp -s $*.toc $*.toc.bak; then . ;else $(LATEX) $< ; fi
@@ -100,14 +102,12 @@ $(MAINTEXFILE) : $(SUBTEXFILES) $(BIBFILES)
 # Display relevant warnings
 				egrep -i "(Reference|Citation).*undefined" $*.log ; true
 
-%.pdftex:			%.tex
-				echo "wir sind da"
-				$(COPY);$(PDFTEX) $<
-				egrep -c $(RERUNBIB) $*.log && ($(BIBTEX) $*;$(COPY);$(PDFTEX) $<) ; true
-				egrep $(RERUN) $*.log && ($(COPY);$(PDFTEX) $<) ; true
-				egrep $(RERUN) $*.log && ($(COPY);$(PDFTEX) $<) ; true
-				if cmp -s $*.toc $*.toc.bak; then . ;else $(PDFTEX) $< ; fi
-				$(RM) $*.toc.bak
+%.pdftex: %.tex
+				$(PDFTEX) $<
+				$(BIBTEX) $*
+				makeglossaries $*
+				$(PDFTEX) $<
+				$(PDFTEX) $<
 # Display relevant warnings
 				egrep -i "(Reference|Citation).*undefined" $*.log ; true
 
@@ -150,8 +150,10 @@ $(MAINTEXFILE) : $(SUBTEXFILES) $(BIBFILES)
 #                               $(PDFLATEX) $<
 
 # cleans anything that can be re-generated automatically, plus emacs backups
-clean: 
-				rm -f *.aux *.log *.bbl *.blg *.brf *.cb *.ind *.idx *.ilg	\
-				*.inx *.toc *.out $(DVIFILES) $(PSFILES) template.pdf *~
+clean:
+	rm -f *.aux *.log *.bbl *.blg *.brf *.cb \
+	      *.ind *.idx *.ilg *.inx *.toc *.out \
+	      *.acn *.acr *.alg *.glg *.glo *.gls *.ist \
+	      $(DVIFILES) $(PSFILES) template.pdf *~
 
 .PHONY : all pdf ps dvi clean $(MAINTEXFILE)

@@ -1,104 +1,227 @@
-@misc{Grinstein:2002:IVV,
-  author = {Georges Grinstein and Daniel Keim and Matthew Ward},
-  title = {Information Visualization, Visual Data Mining, and Its Application to Drug Design},
-  howpublished = {IEEE Visualization Course \#1 Notes},
-  month = {October},
-  year = {2002},
-	url = {http://vis.computer.org/vis2002/program/tutorials/tutorial_01_abstract.html}
+% Paper 1: A Survey on Bounding Volume Hierarchies for Ray Tracing (2021)
+@article{https://doi.org/10.1111/cgf.142662,
+author = {Meister, Daniel and Ogaki, Shinji and Benthin, Carsten and Doyle, Michael J. and Guthe, Michael and Bittner, Jiří},
+title = {A Survey on Bounding Volume Hierarchies for Ray Tracing},
+journal = {Computer Graphics Forum},
+volume = {40},
+number = {2},
+pages = {683-712},
+keywords = {CCS Concepts, • Computing methodologies → Ray tracing, Visibility, Massively parallel algorithms, • Theory of computation → Computational geometry, Massively parallel algorithms, Sorting and searching},
+doi = {https://doi.org/10.1111/cgf.142662},
+url = {https://onlinelibrary.wiley.com/doi/abs/10.1111/cgf.142662},
+eprint = {https://onlinelibrary.wiley.com/doi/pdf/10.1111/cgf.142662},
+abstract = {Abstract Ray tracing is an inherent part of photorealistic image synthesis algorithms. The problem of ray tracing is to find the nearest intersection with a given ray and scene. Although this geometric operation is relatively simple, in practice, we have to evaluate billions of such operations as the scene consists of millions of primitives, and the image synthesis algorithms require a high number of samples to provide a plausible result. Thus, scene primitives are commonly arranged in spatial data structures to accelerate the search. In the last two decades, the bounding volume hierarchy (BVH) has become the de facto standard acceleration data structure for ray tracing-based rendering algorithms in offline and recently also in real-time applications. In this report, we review the basic principles of bounding volume hierarchies as well as advanced state of the art methods with a focus on the construction and traversal. Furthermore, we discuss industrial frameworks, specialized hardware architectures, other applications of bounding volume hierarchies, best practices, and related open problems.},
+year = {2021}
 }
 
-@Article{Isenberg:2017:VMC,
-  author = {Petra Isenberg and Florian Heimerl and Steffen Koch and Tobias Isenberg and Panpan Xu and Chad Stolper and Michael Sedlmair and Jian Chen and Torsten M{\"o}ller and John Stasko},
-	title = {{vispubdata.org: A Metadata Collection about {IEEE} Visualization ({VIS}) Publications}},
-	journal = {IEEE Transactions on Visualization and Computer Graphics},
-	year = {2017},
-	volume = {23},
-	OPTnumber = {},
-	OPTmonth = {},
-	OPTpages = {},
-	doi = {https://doi.org/10.1109/TVCG.2016.2615308},
-	note = {To appear},
+
+% Paper 2: A 3-dimensional representation for fast rendering of complex scenes (1980)
+% Two ACM citation records for the same paper (journal and SIGGRAPH '80).
+@article{10.1145/965105.807479,
+author = {Rubin, Steven M. and Whitted, Turner},
+title = {A 3-dimensional representation for fast rendering of complex scenes},
+year = {1980},
+issue_date = {July 1980},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {14},
+number = {3},
+issn = {0097-8930},
+url = {https://doi.org/10.1145/965105.807479},
+doi = {10.1145/965105.807479},
+abstract = {Hierarchical representations of 3-dimensional objects are both time and space efficient. They typically consist of trees whose branches represent bounding volumes and whose terminal nodes represent primitive object elements (usually polygons). This paper describes a method whereby the object space is represented entirely by a hierarchical data structure consisting of bounding volumes, with no other form of representation. This homogencity allows the visible surface rendering to be performed simply and efficiently.The bounding volumes selected for this algorithm are parallelepipeds oriented to minimize their size. With this representation, any surface can be rendered since in the limit the bounding volumes make up a point representation of the object. The advantage is that the visibility calculations consist only of a search through the data structure to determine the correspondence between terminal level bounding volumes and the current pixel. For ray tracing algorithms, this means that a simplified operation will produce the point of intersection of each ray with the bounding volumes.Memory requirements are minimized by expanding or fetching the lower levels of the hierarchy only when required. Because the viewing process has a single operation and primitive type, the software or hardware chosen to implement the search can be highly optimized for very fast execution.},
+journal = {SIGGRAPH Comput. Graph.},
+month = jul,
+pages = {110–116},
+numpages = {7},
+keywords = {Visible surface algorithms, Object descriptions, Hierarchical data structures, Computer graphics}
 }
 
-@mastersthesis{Kindlmann:1999:SAG,
-  author = {Gordon Kindlmann},
-  title = {Semi-Automatic Generation of Transfer Functions for Direct Volume Rendering},
-  school = {Cornell University},
-	address = {USA},
-	url = {http://www.graphics.cornell.edu/pubs/1999/Kin99.html},
-  year = 1999,
+@inproceedings{10.1145/800250.807479,
+author = {Rubin, Steven M. and Whitted, Turner},
+title = {A 3-dimensional representation for fast rendering of complex scenes},
+year = {1980},
+isbn = {0897910214},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/800250.807479},
+doi = {10.1145/800250.807479},
+abstract = {Hierarchical representations of 3-dimensional objects are both time and space efficient. They typically consist of trees whose branches represent bounding volumes and whose terminal nodes represent primitive object elements (usually polygons). This paper describes a method whereby the object space is represented entirely by a hierarchical data structure consisting of bounding volumes, with no other form of representation. This homogencity allows the visible surface rendering to be performed simply and efficiently.The bounding volumes selected for this algorithm are parallelepipeds oriented to minimize their size. With this representation, any surface can be rendered since in the limit the bounding volumes make up a point representation of the object. The advantage is that the visibility calculations consist only of a search through the data structure to determine the correspondence between terminal level bounding volumes and the current pixel. For ray tracing algorithms, this means that a simplified operation will produce the point of intersection of each ray with the bounding volumes.Memory requirements are minimized by expanding or fetching the lower levels of the hierarchy only when required. Because the viewing process has a single operation and primitive type, the software or hardware chosen to implement the search can be highly optimized for very fast execution.},
+booktitle = {Proceedings of the 7th Annual Conference on Computer Graphics and Interactive Techniques},
+pages = {110–116},
+numpages = {7},
+keywords = {Visible surface algorithms, Object descriptions, Hierarchical data structures, Computer graphics},
+location = {Seattle, Washington, USA},
+series = {SIGGRAPH '80}
 }
 
-@manual{Kitware:2003,
-  title = {The Visualization Toolkit User's Guide},
-  organization = {Kitware, Inc.},
-  year = {2003},
-  month = {January},
-	url = {http://www.kitware.com/publications/item/view/1269}
+
+% Paper 3: Ray Tracing Complex Scenes (1986)
+% Two ACM citation records for the same paper (journal and SIGGRAPH '86).
+@article{10.1145/15886.15916,
+author = {Kay, Timothy L. and Kajiya, James T.},
+title = {Ray tracing complex scenes},
+year = {1986},
+issue_date = {Aug. 1986},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {20},
+number = {4},
+issn = {0097-8930},
+url = {https://doi.org/10.1145/15886.15916},
+doi = {10.1145/15886.15916},
+abstract = {A new algorithm for speeding up ray-object intersection calculations is presented. Objects are bounded by a new type of extent, which can be made to fit convex hulls arbitrarily tightly. The objects are placed into a hierarchy. A new hierarchy traversal algorithm is presented which is efficient in the sense that objects along the ray are queried in an efficient order.Results are presented which demonstrate that our technique is several times faster than other published algorithms. Furthermore, we demonstrate that it is currently possible to ray trace scenes containing hundreds of thousands of objects.},
+journal = {SIGGRAPH Comput. Graph.},
+month = aug,
+pages = {269–278},
+numpages = {10}
 }
 
-@phdthesis{Levoy:1989:DSV,
-  author = {Marc Levoy},
-  title = {Display of Surfaces from Volume Data},
-  school = {University of North Carolina at Chapel Hill},
-	address = {USA},
-	url = {http://www.cs.unc.edu/techreports/89-022.pdf},
-  year = {1989},
+@inproceedings{10.1145/15922.15916,
+author = {Kay, Timothy L. and Kajiya, James T.},
+title = {Ray tracing complex scenes},
+year = {1986},
+isbn = {0897911962},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/15922.15916},
+doi = {10.1145/15922.15916},
+abstract = {A new algorithm for speeding up ray-object intersection calculations is presented. Objects are bounded by a new type of extent, which can be made to fit convex hulls arbitrarily tightly. The objects are placed into a hierarchy. A new hierarchy traversal algorithm is presented which is efficient in the sense that objects along the ray are queried in an efficient order.Results are presented which demonstrate that our technique is several times faster than other published algorithms. Furthermore, we demonstrate that it is currently possible to ray trace scenes containing hundreds of thousands of objects.},
+booktitle = {Proceedings of the 13th Annual Conference on Computer Graphics and Interactive Techniques},
+pages = {269–278},
+numpages = {10},
+series = {SIGGRAPH '86}
 }
 
-@article{Lorensen:1987:MCA,
- author = {Lorensen, William E. and Cline, Harvey E.},
- title = {Marching Cubes: A High Resolution {3D} Surface Construction Algorithm},
- journal = {SIGGRAPH Computer Graphics},
- volume = {21},
- number = {4},
- month = aug,
- year = {1987},
- pages = {163--169},
- doi = {10.1145/37402.37422},
+
+% Paper 4: On fast Construction of SAH-based Bounding Volume Hierarchies (2007)
+@INPROCEEDINGS{4342588,
+  author={Wald, Ingo},
+  booktitle={2007 IEEE Symposium on Interactive Ray Tracing}, 
+  title={On fast Construction of SAH-based Bounding Volume Hierarchies}, 
+  year={2007},
+  volume={},
+  number={},
+  pages={33-40},
+  keywords={Ray tracing;Layout;Data structures;Animation;Geometry;Displays;Costs;Graphics;Buildings;Fuzzy sets},
+  doi={10.1109/RT.2007.4342588}}
+
+
+% Paper 5: Parallel Transformation of Bounding Volume Hierarchies into Oriented Bounding Box Trees (2023)
+@article{https://doi.org/10.1111/cgf.14758,
+author = {Vitsas, N. and Evangelou, I. and Papaioannou, G. and Gkaravelis, A.},
+title = {Parallel Transformation of Bounding Volume Hierarchies into Oriented Bounding Box Trees},
+journal = {Computer Graphics Forum},
+volume = {42},
+number = {2},
+pages = {245-254},
+keywords = {CCS Concepts, • Computing methodologies → Ray tracing, Visibility, Mesh geometry models},
+doi = {https://doi.org/10.1111/cgf.14758},
+url = {https://onlinelibrary.wiley.com/doi/abs/10.1111/cgf.14758},
+eprint = {https://onlinelibrary.wiley.com/doi/pdf/10.1111/cgf.14758},
+abstract = {Abstract Oriented bounding box (OBB) hierarchies can be used instead of hierarchies based on axis-aligned bounding boxes (AABB), providing tighter fitting to the underlying geometric structures and resulting in improved interference tests, such as ray-geometry intersections. In this paper, we present a method for the fast, parallel transformation of an existing bounding volume hierarchy (BVH), based on AABBs, into a hierarchy based on oriented bounding boxes. To this end, we parallelise a high-quality OBB extraction algorithm from the literature to operate as a standalone OBB estimator and further extend it to efficiently build an OBB hierarchy in a bottom up manner. This agglomerative approach allows for fast parallel execution and the formation of arbitrary, high-quality OBBs in bounding volume hierarchies. The method is fully implemented on the GPU and extensively evaluated with ray intersections.},
+year = {2023}
 }
 
-@article{Max:1995:OMF,
- author = {Max, Nelson},
- title = {Optical Models for Direct Volume Rendering},
- journal = {IEEE Transactions on Visualization and Computer Graphics},
- volume = {1},
- number = {2},
- month = jun,
- year = {1995},
- pages = {99--108},
- doi = {10.1109/2945.468400},
-} 
 
-@inproceedings{Nielson:1991:TAD,
-  author = {Gregory M. Nielson and Bernd Hamann},
-  title = {The Asymptotic Decider: Removing the Ambiguity in Marching Cubes},
-  year = {1991},
-  booktitle = {Proc.\ Visualization},
-  pages = {83--91},
-  doi={10.1109/VISUAL.1991.175782},
-	publisher = {IEEE Computer Society},
-	address = {Los Alamitos},
+% Paper 6: SAH-Optimized k-DOP Hierarchies for Ray Tracing (2024)
+@article{10.1145/3675391,
+author = {K{\'a}{\v c}erik, Martin and Bittner, Ji{\v r}{\'i}},
+title = {SAH-Optimized k-DOP Hierarchies for Ray Tracing},
+year = {2024},
+issue_date = {August 2024},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {7},
+number = {3},
+url = {https://doi.org/10.1145/3675391},
+doi = {10.1145/3675391},
+abstract = {We revisit the idea of using hierarchies of k-sided discrete orientation polytopes (k-DOPs) for ray tracing. We propose a method for building a k-DOP-based bounding volume hierarchy while optimizing its topology using the surface area heuristic. The key component of our method is a fast and exact algorithm for evaluating the surface area of a 14-DOP combined with the parallel locally ordered clustering algorithm (PLOC). Our k-DOP PLOC builder has about 40\% longer build times than AABB PLOC, but for scenes with oblong slanted objects, the resulting BVH provides up to 2.5x ray tracing speedup over AABB BVH. We also show that k-DOPs can be used in combination with other techniques, such as oriented bounding boxes (OBBs). Transforming k-DOP BVH into OBB BVH is straightforward and provides up to 12\% better trace times than the transformation from AABB to OBB BVH.},
+journal = {Proc. ACM Comput. Graph. Interact. Tech.},
+month = aug,
+articleno = {32},
+numpages = {16},
+keywords = {bounding volume hierarchy, discrete orientation polytope, ray tracing}
 }
 
-@book{Ware:2004:IVP,
-  author = {Colin Ware},
-  title = {Information Visualization: Perception for Design},
-  edition = {2\textsuperscript{nd}},
-  year = 2004,
-  publisher = {Morgan Kaufmann Publishers Inc.},
-  address = {San Francisco},
-	doi = {https://doi.org/10.1016/B978-155860819-1/50001-7}
+% Paper 7: SOBB: Skewed Oriented Bounding Boxes for Ray Tracing (2025)
+@article{https://doi.org/10.1111/cgf.70062,
+author = {Káčerik, M. and Bittner, J.},
+title = {SOBB: Skewed Oriented Bounding Boxes for Ray Tracing},
+journal = {Computer Graphics Forum},
+volume = {44},
+number = {2},
+pages = {e70062},
+keywords = {CCS Concepts, • Computing methodologies → Ray tracing, Massively parallel algorithms},
+doi = {https://doi.org/10.1111/cgf.70062},
+url = {https://onlinelibrary.wiley.com/doi/abs/10.1111/cgf.70062},
+eprint = {https://onlinelibrary.wiley.com/doi/pdf/10.1111/cgf.70062},
+abstract = {Abstract We propose skewed oriented bounding boxes (SOBB) as a novel bounding primitive for accelerating the calculation of ray-scene intersections. SOBBs have the same memory footprint as the well-known oriented bounding boxes (OBB) and can be used with a similar ray intersection algorithm. We propose an efficient algorithm for constructing a BVH with SOBBs, using a transformation from a standard BVH built for axis-aligned bounding boxes (AABB). We use discrete orientation polytopes as a temporary bounding representation to find tightly fitting SOBBs. Additionally, we propose a compression scheme for SOBBs that makes their memory requirements comparable to those of AABBs. For secondary rays, the SOBB BVH provides a ray tracing speedup of 1.0-11.0x over the AABB BVH and it is 1.1x faster than the OBB BVH on average. The transformation of AABB BVH to SOBB BVH is, on average, 2.6x faster than the ditetrahedron-based AABB BVH to OBB BVH transformation.},
+year = {2025}
 }
 
-@ARTICLE{Wyvill:1986:DSS,
-  author = {Wyvill, Geoff and McPheeters, Craig and Wyvill, Brian},
-  title = {Data Structure for \emph{soft} Objects},
-  journal = {The Visual Computer},
-  year = {1986},
-  volume = {2},
-  pages = {227--234},
-  number = {4},
-  month = aug,
-  doi = {10.1007/BF01900346}
+
+% Paper 8: UBVH: Unified Bounding Volume and Scene Geometry Representation for Ray Tracing (2025)
+@article{https://doi.org/10.1111/cgf.70216,
+author = {Káčerik, M. and Bittner, J.},
+title = {UBVH: Unified Bounding Volume and Scene Geometry Representation for Ray Tracing},
+journal = {Computer Graphics Forum},
+volume = {n/a},
+number = {n/a},
+pages = {e70216},
+keywords = {CCS Concepts, • Computing methodologies → Ray tracing, Massively parallel algorithms},
+doi = {https://doi.org/10.1111/cgf.70216},
+url = {https://onlinelibrary.wiley.com/doi/abs/10.1111/cgf.70216},
+eprint = {https://onlinelibrary.wiley.com/doi/pdf/10.1111/cgf.70216},
+abstract = {Abstract Bounding volume hierarchies (BVHs) are currently the most common data structure used to accelerate ray tracing. The existing BVH methods distinguish between the bounding volume representation associated with the interior BVH nodes and the scene geometry representation associated with leaf nodes. We propose a new method that unifies the representation of bounding volumes and triangular scene geometry. Our unified representation builds on skewed oriented bounding boxes (SOBB) that yield tight bounds for interior nodes and precise representation for triangles in the leaf nodes. This innovation allows to streamline the conventional massively parallel BVH traversal, as there is no need to switch between testing for ray intersection in interior nodes and leaf nodes. The results show that the proposed method accelerates ray tracing of incoherent rays between 1.2x–11.8x over the AABB BVH, 1.4x-4.2x over the 14-DOP BVH, 1.1x-2.0x over the OBB BVH, and by 1.1x–1.7x over the SOBB BVH.}
 }
+
+% Paper 9: DOBB-BVH: Efficient Ray Traversal by Transforming Wide BVHs into Oriented Bounding Box Trees using Discrete Rotations (2025)
+@article{https://doi.org/10.1111/cgf.70220,
+author = {Kern, Michael A. and Galvan, Alain and Oldcorn, David R. and Skinner, Daniel and Mehalwal, Rohan and Lozano, Leo Reyes and Chajdas, Matthäus G.},
+title = {DOBB-BVH: Efficient Ray Traversal by Transforming Wide BVHs into Oriented Bounding Box Trees using Discrete Rotations},
+journal = {Computer Graphics Forum},
+volume = {n/a},
+number = {n/a},
+pages = {e70220},
+keywords = {CCS Concepts, • Computing methodologies → Ray Tracing, Massively parallel algorithms},
+doi = {https://doi.org/10.1111/cgf.70220},
+url = {https://onlinelibrary.wiley.com/doi/abs/10.1111/cgf.70220},
+eprint = {https://onlinelibrary.wiley.com/doi/pdf/10.1111/cgf.70220},
+abstract = {Abstract Oriented bounding box (OBB) bounding volume hierarchies offer a more precise fit than axis-aligned bounding box hierarchies in scenarios with thin elongated and arbitrarily rotated geometry, enhancing intersection test performance in ray tracing. However, determining optimally oriented bounding boxes can be computationally expensive and have high memory requirements. Recent research has shown that pre-built hierarchies can be efficiently converted to OBB hierarchies on the GPU in a bottom-up pass, yielding significant ray tracing traversal improvements. In this paper, we introduce a novel OBB construction technique where all internal node children share a consistent OBB transform, chosen from a fixed set of discrete quantized rotations. This allows for efficient encoding and reduces the computational complexity of OBB transformations. We further extend our approach to hierarchies with multiple children per node by leveraging Discrete Orientation Polytopes (k-DOPs), demonstrating improvements in traversal performance while limiting the build time impact for real-time applications. Our method is applied as a post-processing step, integrating seamlessly into existing hierarchy construction pipelines. Despite a 12.6\% increase in build time, our experimental results demonstrate an average improvement of 18.5\% in primary, 32.4\% in secondary rays, and maximum gain of 65\% in ray intersection performance, highlighting its potential for advancing real-time applications.}
+}
+
+% Paper 10: OBBTree: A Hierarchical Structure for Rapid Interference Detection (1996)
+% Original SIGGRAPH '96 publication and 2023 ACM republication.
+@inproceedings{10.1145/237170.237244,
+author = {Gottschalk, S. and Lin, M. C. and Manocha, D.},
+title = {OBBTree: a hierarchical structure for rapid interference detection},
+year = {1996},
+isbn = {0897917464},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/237170.237244},
+doi = {10.1145/237170.237244},
+abstract = {We present a data structure and an algorithm for efficient and exact interference detection amongst complex models undergoing rigid motion. The algorithm is applicable to all general polygonal models. It pre-computes a hierarchical representation of models using tight-fitting oriented bounding b ox trees (OBBTrees). At runtime, the algorithm traverses two such trees and tests for overlaps between oriented bounding boxes based on a separating axis theorem, which takes less than 200 operations in practice. It has been implemented and we compare its performance with other hierarchical data structures. In particular, it can robustly and accurately detect all the contacts between large complex geometries composed of hundreds of thousands of polygons at interactive rates.},
+booktitle = {Proceedings of the 23rd Annual Conference on Computer Graphics and Interactive Techniques},
+pages = {171–180},
+numpages = {10},
+keywords = {virtual prototyping, shape approximation, physically-based modeling, hierarchical data structure, contacts, collision detection},
+series = {SIGGRAPH '96}
+}
+
+@inbook{10.1145/3596711.3596791,
+author = {Gottschalk, S. and Lin, M. C. and Manocha, D.},
+title = {OBBTree: A Hierarchical Structure for Rapid Interference Detection},
+year = {2023},
+isbn = {9798400708978},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+edition = {1},
+url = {https://doi.org/10.1145/3596711.3596791},
+abstract = {We present a data structure and an algorithm for efficient and exact interference detection amongst complex models undergoing rigid motion. The algorithm is applicable to all general polygonal models. It pre-computes a hierarchical representation of models using tight-fitting oriented bounding b ox trees (OBBTrees). At runtime, the algorithm traverses two such trees and tests for overlaps between oriented bounding boxes based on a separating axis theorem, which takes less than 200 operations in practice. It has been implemented and we compare its performance with other hierarchical data structures. In particular, it can robustly and accurately detect all the contacts between large complex geometries composed of hundreds of thousands of polygons at interactive rates.},
+booktitle = {Seminal Graphics Papers: Pushing the Boundaries, Volume 2},
+articleno = {79},
+numpages = {10}
+}
+

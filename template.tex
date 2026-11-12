@@ -36,6 +36,7 @@
 %% with other math-related packages, you may want to disable it.
 \usepackage{mathptmx}                  % use matching math font
 
+\usepackage[colorinlistoftodos]{todonotes}
 
 %% If you are submitting a paper to a conference for review with a double
 %% blind reviewing process, please replace the value ``0'' below with your
@@ -45,8 +46,31 @@
 %% declare the category of your paper, only shown in review mode
 \vgtccategory{Research}
 
+\usepackage{amsmath}
+
 %% allow for this line if you want the electronic option to work properly
 \vgtcinsertpkg
+
+
+% Glossary
+\usepackage[
+    acronym,
+    nomain,
+    nonumberlist,
+    hyperfirst=true
+]{glossaries}
+
+% Give the dvips hyperlink driver a non-empty target without consuming the name.
+\renewcommand*{\glstarget}[2]{\hypertarget{\glolinkprefix#1}{\strut}#2}
+
+\makeglossaries
+
+\newacronym[longplural={Bounding Volume Hierarchies}]{bvh}{BVH}{Bounding Volume Hierarchy}
+\newacronym{obb}{OBB}{Oriented Bounding Box}
+\newacronym[longplural={Axis-Aligned Bounding Boxes}]{aabb}{AABB}{Axis-Aligned Bounding Box}
+\newacronym{sah}{SAH}{Surface Area Heuristic}
+\newacronym{kdop}{k-DOP}{k-Discrete Oriented Polytope}
+\newacronym{sobb}{SOBB}{Skewed Oriented Bounding Box}
 
 %% In preprint mode you may define your own headline. If not, the default IEEE copyright message will appear in preprint mode.
 %\preprinttext{To appear in an IEEE VGTC sponsored conference.}
@@ -59,7 +83,7 @@
 
 %% Paper title.
 
-\title{Taking a closer look into BVH}
+\title{Tight Bounding Volumes for Raytracing}
 
 %% This is how authors are specified in the conference style
 
@@ -80,19 +104,20 @@
 %% A teaser figure can be included as follows
 \teaser{
   \centering
-  \includegraphics[width=\linewidth, alt={A view of clouds with orange sunrays shining through from behind.}]{clouds}
-  \caption{Dramatic evening clouds.}
+  \includegraphics[width=\linewidth, alt={Conceptual representation of a bounding volume hierarchy for ray tracing.}]{InitialBVH-Ray_Tracing.png}
+  \caption{Conceptual representation of a bounding volume hierarchy for ray tracing.}
   \label{fig:teaser}
 }
 
 %% Abstract section.
 \abstract{
-    \lipsum[1] % filler text. Replace with your abstract.
+\todo{Here I still have to write the actual Abstract}
+     % filler text. Replace with your abstract.
 } % end of abstract
 
 %% Keywords that describe your work. Will show as 'Index Terms' in journal
 %% please capitalize first letter and insert punctuation after last keyword.
-\keywords{Radiosity, global illumination, constant time.}
+\keywords{Ray Tracing, Bounding Volume Hierarchies, Tight Bounding Volumes, Oriented Bounding Boxes, Surface Area Heuristic, Acceleration Structures}
 
 %% Copyright space is enabled by default as required by guidelines.
 %% It is disabled by the 'review' option or via the following command:
@@ -113,19 +138,20 @@
 \maketitle
 
 %% \section{Introduction} %for journal use above \firstsection{..} instead
-This template is for papers of VGTC-sponsored conferences which are \emph{\textbf{not}} published in a special issue of TVCG.
+Ray tracing has become an increasingly important technique in computer graphics due to its ability to simulate realistic lighting effects, including reflections, refractions, and shadows. However, its computational complexity has historically limited its use in real-time applications.
 
-\section{Using This Template}
+Advances in GPU architectures and dedicated ray tracing hardware have significantly improved its performance, enabling ray tracing in increasingly complex and interactive scenes. Nevertheless, efficiently determining ray-geometry intersections remains a fundamental challenge.
 
-\begin{itemize}
-\item If you receive compilation errors along the lines of ``\texttt{Package ifpdf Error: Name clash, \textbackslash ifpdf is already defined}'' then please add a new line ``\texttt{\textbackslash let\textbackslash ifpdf\textbackslash relax}'' right after the ``\texttt{\textbackslash documentclass[journal]\{vgtc\}}'' call. Note that your error is due to packages you use that define ``\texttt{\textbackslash ifpdf}'' which is obsolete (the result is that \texttt{\textbackslash ifpdf} is defined twice); these packages should be changed to use ifpdf package instead.
-\item The style uses the hyperref package, thus turns references into internal links. We thus recommend using ``\texttt{\textbackslash cref\{reference\}}'' (instead of ``\texttt{Figure\~{}\textbackslash ref\{reference\}}'' or similar) since ``\texttt{\textbackslash cref\{reference\}}'' turns the entire reference into an internal link, not just the number. Examples: \cref{fig:vis_papers} and \cref{tab:vis_papers}.
-\item The style automatically looks for image files with the correct extension (eps for regular \LaTeX; pdf, png, and jpg for pdf\LaTeX), in a set of given subfolders (figures/, pictures/, images/). It is thus sufficient to use ``\texttt{\textbackslash includegraphics\{clouds\}}'' (instead of ``\texttt{\textbackslash includegraphics\{figs/clouds.jpg\}}'').
-\item For adding hyperlinks and DOIs to the list of references, you can use ``\texttt{\textbackslash bibliographystyle\{abbrv-doi-hyperref-narrow\}}'' (instead of ``\texttt{\textbackslash bibliographystyle\{abbrv\}}''). It uses the doi and url fields in a bib\TeX\ entry and turns the entire reference into a link, giving priority to the doi. The doi can be entered with or without the ``\texttt{http://dx.doi.org/}'' url part. See the examples in the bib\TeX\ file and the bibliography at the end of this template.\\[1em]
-\textbf{Note 1:} occasionally (for some \LaTeX\ distributions) this hyper-linked bib\TeX\ style may lead to \textbf{compilation errors} (``\texttt{pdfendlink ended up in different nesting level ...}'') if a reference entry is broken across two pages (due to a bug in hyperref). In this case make sure you have the latest version of the hyperref package (i.\,e., update your \LaTeX\ installation/packages) or, alternatively, revert back to ``\texttt{\textbackslash bibliographystyle\{abbrv-doi-narrow\}}'' (at the expense of removing hyperlinks from the bibliography) and try ``\texttt{\textbackslash bibliographystyle\{abbrv-doi-hyperref-narrow\}}'' again after some more editing.\\[1em]
-\textbf{Note 2:} the ``\texttt{-narrow}'' versions of the bibliography style use the font ``PTSansNarrow-TLF'' for typesetting the DOIs in a compact way. This font needs to be available on your \LaTeX\ system. It is part of the \href{https://www.ctan.org/pkg/paratype}{``paratype'' package}, and many distributions (such as MikTeX) have it automatically installed. If you do not have this package yet and want to use a ``\texttt{-narrow}'' bibliography style then use your \LaTeX\ system's package installer to add it. If this is not possible you can also revert to the respective bibliography styles without the ``\texttt{-narrow}'' in the file name.\\[1em]
-DVI-based processes to compile the template apparently cannot handle the different font so, by default, the template file uses the \texttt{abbrv-doi} bibliography style but the compiled PDF shows you the effect of the \texttt{abbrv-doi-hyperref-narrow} style.
-\end{itemize}
+\Glspl{bvh} are widely used to address this problem. Traditionally, these structures rely on \Glspl{aabb}, which allow efficient intersection tests but may poorly approximate certain geometric configurations. This has motivated research into tighter bounding volumes that can reduce unnecessary intersection tests while maintaining efficient traversal.
+
+This paper reviews the evolution of bounding volume techniques for ray tracing, from classical approaches to recent developments involving \Gls{obb}, \Gls{kdop}, and other advanced representations. Particular attention is given to the trade-offs between bounding volume tightness, traversal efficiency, construction cost, and hardware compatibility.
+
+\section{The Need for Bounding Volume Hierarchies}
+By 1980, researchers had already recognized that a naive ray tracing algorithm that tests every ray against every object in a scene is not feasible for anything but the simplest scenes. For each ray, the number of intersection tests grows linearly with the number of objects in the scene, which can quickly become computationally expensive as scene complexity increases. \cite{10.1145/800250.807479}
+
+One of the early approaches to representing complex scenes was to approximate the surfaces of objects with polygons. However, to achieve a good approximation, a large number of polygons was needed. To reduce the computational cost of rendering such complex scenes, Rubin and Whitted \cite{10.1145/800250.807479} introduced a new concept. They proposed a hierarchical data structure that allowed them to quickly eliminate large portions of the scene by testing rays against bounding volumes that enclose groups of objects.
+
+They suggested using scaled and rotated rectangular parallelepipeds as bounding volumes. If a ray intersected a bounding volume, it would then be tested against the smaller volumes at the next level of the hierarchy. Otherwise, the entire group of objects could be skipped. This approach significantly reduced the number of intersection tests required for each ray, making ray tracing more feasible for complex scenes. \cref{fig:teaser} illustrates this basic principle, showing how entire branches of the hierarchy can be skipped when a ray misses their bounding volumes.
 
 \section{Bibliography Instructions}
 
@@ -324,10 +350,18 @@ eu feugiat nulla facilisis at vero eros et accumsan et iusto odio
 dignissim qui blandit praesent luptatum zzril delenit augue duis
 dolore te feugait nulla facilisi.
 
+This is a test: \glslink{obb}{Click here for OBB}.
 
 \section{Conclusion}
 
 \lipsum[1]%
+
+
+\printglossary[
+    type=\acronymtype,
+    title={List of Abbreviations}
+]
+
 
 \section*{Supplemental Materials}
 \label{sec:supplemental_materials}
