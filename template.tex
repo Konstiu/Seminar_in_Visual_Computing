@@ -146,7 +146,7 @@ Advances in GPU architectures and dedicated ray tracing hardware have significan
 
 This paper reviews the evolution of bounding volume techniques for ray tracing, from classical approaches to recent developments involving \Gls{obb}, \Gls{kdop}, and other advanced representations. Particular attention is given to the trade-offs between bounding volume tightness, traversal efficiency, construction cost, and hardware compatibility.
 
-\section{The Need for Bounding Volume Hierarchies}
+\section{Early Bounding Volume Hierarchies}
 By 1980, researchers had already recognized that a naive ray tracing algorithm that tests every ray against every object in a scene is not feasible for anything but the simplest scenes. For each ray, the number of intersection tests grows linearly with the number of objects in the scene, which can quickly become computationally expensive as scene complexity increases. \cite{10.1145/800250.807479}
 
 One of the early approaches to representing complex scenes was to approximate the surfaces of objects with polygons. However, to achieve a good approximation, a large number of polygons was needed. To reduce the computational cost of rendering such complex scenes, Rubin and Whitted \cite{10.1145/800250.807479} introduced a new concept. They proposed a hierarchical data structure that allowed them to quickly eliminate large portions of the scene by testing rays against bounding volumes that enclose groups of objects.
@@ -171,7 +171,7 @@ C
 \end{pmatrix}.
 \]
 
-They further used combined pairs of parallel plains to form slabs, meaning one plan on one side of the object and one on the other side. The $d$ described the offset of the plane from the origin. Meaning they defined $d_i^{\mathrm{near}}$ and $d_i^{\mathrm{far}}$ for each plane $\hat{P}_i$. Using an arbitrary number of those slabs, they could relatively tightly bound an object, as illustrated in \cref{fig:slabs}. When calculating the intersection of a ray with these new planes, there is where it gets interesting. They used the following formula to calculate the intersection of the ray with the plane: The ray is defined as 
+They further used combined pairs of parallel plains to form slabs, meaning one plan on one side of the object and one on the other side. The $d$ described the offset of the plane from the origin. Meaning they defined $d_i^{\mathrm{near}}$ and $d_i^{\mathrm{far}}$ for each plane $\hat{P}_i$. Using an arbitrary number of those slabs, they could relatively tightly bound an object, as illustrated in \cref{fig:slabs} on the left side. When calculating the intersection of a ray with these new planes, there is where it gets interesting. They used the following formula to calculate the intersection of the ray with the plane: The ray is defined as 
 
 \[
 R = \hat{a}t + b,
@@ -211,48 +211,19 @@ Before precomputation, each ray-plane intersection required two dot products, on
 
 Although using more slabs allows tighter bounding volumes, it also increases the number of intersection tests required. Their precomputation reduced this overhead, allowing a balance between bounding volume tightness and intersection efficiency.
 
+Worth mentioning is that Kay and Kajiya also proposed an algorithm for ray traversal through the hierarchy. A simple approach would be to traverse each branch of the hierarchy depth-first. However, since bounding volumes can contain empty space, the ray may intersect the bounding volume of object A even if the actual intersection with the object B is closer along to the ray.  
 
-%Building on Rubin and Whitted's work, Kay and Kajiya \cite{10.1145/15922.15916} introduced the concept of using \Glspl{aabb} as bounding volumes. They argued that \Glspl{aabb} are easier to compute and test for intersection than arbitrary parallelepipeds, making them a more practical choice for real-time applications. This approach has since become a standard in ray tracing, with many subsequent works focusing on optimizing the construction and traversal of \Glspl{bvh} using \Glspl{aabb}.
-\section{Bibliography Instructions}
 
-\begin{itemize}
-\item Sort all bibliographic entries alphabetically but the last name of the first author. This \LaTeX/bib\TeX\ template takes care of this sorting automatically.
-\item Merge multiple references into one; e.\,g., use \cite{Kitware:2003,Max:1995:OMF} (not \cite{Kitware:2003}\cite{Max:1995:OMF}). Within each set of multiple references, the references should be sorted in ascending order. This \LaTeX/bib\TeX\ template takes care of both the merging and the sorting automatically.
-\item Verify all data obtained from digital libraries, even ACM's DL and IEEE Xplore  etc.\ are sometimes wrong or incomplete.
-\item Do not trust bibliographic data from other services such as Mendeley.com, Google Scholar, or similar; these are even more likely to be incorrect or incomplete.
-\item Articles in journal---items to include:
-  \begin{itemize}
-  \item author names
-	\item title
-	\item journal name
-	\item year
-	\item volume
-	\item number
-	\item month of publication as variable name (i.\,e., \{jan\} for January, etc.; month ranges using \{jan \#\{/\}\# feb\} or \{jan \#\{-{}-\}\# feb\})
-  \end{itemize}
-\item use journal names in proper style: correct: ``IEEE Transactions on Visualization and Computer Graphics'', incorrect: ``Visualization and Computer Graphics, IEEE Transactions on''
-\item Papers in proceedings---items to include:
-  \begin{itemize}
-  \item author names
-	\item title
-	\item abbreviated proceedings name: e.\,g., ``Proc.\textbackslash{} CONF\_ACRONYNM'' without the year; example: ``Proc.\textbackslash{} CHI'', ``Proc.\textbackslash{} 3DUI'', ``Proc.\textbackslash{} Eurographics'', ``Proc.\textbackslash{} EuroVis''
-	\item year
-	\item publisher
-	\item town with country of publisher (the town can be abbreviated for well-known towns such as New York or Berlin)
-  \end{itemize}
-\item article/paper title convention: refrain from using curly brackets, except for acronyms/proper names/words following dashes/question marks etc.; example:
-\begin{itemize}
-	\item paper ``Marching Cubes: A High Resolution 3D Surface Construction Algorithm''
-	\item should be entered as ``\{M\}arching \{C\}ubes: A High Resolution \{3D\} Surface Construction Algorithm'' or  ``\{M\}arching \{C\}ubes: A high resolution \{3D\} surface construction algorithm''
-	\item will be typeset as ``Marching Cubes: A high resolution 3D surface construction algorithm''
-\end{itemize}
-\item for all entries
-\begin{itemize}
-	\item DOI can be entered in the DOI field as plain DOI number or as DOI url; alternative: a url in the URL field
-	\item provide full page ranges AA-{}-BB
-\end{itemize}
-\item when citing references, do not use the reference as a sentence object; e.\,g., wrong: ``In \cite{Lorensen:1987:MCA} the authors describe \dots'', correct: ``Lorensen and Cline \cite{Lorensen:1987:MCA} describe \dots''
-\end{itemize}
+\section{The Rise of Axis-Aligned Bounding Boxes}
+
+Wald \cite{4342588} discussed the challenges of constructing efficient \glspl{bvh} for interactive applications. As scenes became increasingly complex, acceleration structures needed to be updated frequently, especially in dynamic scenes where objects move or change shape. This introduced a trade-off between structures that could be built quickly but were less efficient to traverse and structures that provided better traversal performance but required more time to construct.
+
+One approach to this problem was \gls{bvh} refitting, which updates the bounding volumes without rebuilding the entire hierarchy. However, refitting does not change the structure of the hierarchy and can therefore reduce traversal efficiency when the geometry changes significantly.
+
+Another commonly used acceleration structure was the kd-tree, which recursively partitions space using axis-aligned splitting planes. In contrast, \glspl{bvh} group geometric primitives into sets enclosed by bounding volumes.
+
+Rather than relying on refitting, Wald investigated how to construct high-quality \glspl{bvh} efficiently from scratch. He adapted techniques previously used for fast k-d tree construction to reduce the cost of building BVHs while maintaining efficient traversal.
+
 
 \section{Supplemental Material Instructions}
 \label{sec:supplement_inst}
