@@ -216,176 +216,30 @@ Worth mentioning is that Kay and Kajiya also proposed an algorithm for ray trave
 
 \section{The Rise of Axis-Aligned Bounding Boxes}
 
-Wald \cite{4342588} discussed the challenges of constructing efficient \glspl{bvh} for interactive applications. As scenes became increasingly complex, acceleration structures needed to be updated frequently, especially in dynamic scenes where objects move or change shape. This introduced a trade-off between structures that could be built quickly but were less efficient to traverse and structures that provided better traversal performance but required more time to construct.
+A commonly used bounding volume in \glspl{bvh} is the \gls{aabb} \cite{https://doi.org/10.1111/cgf.142662}. An \gls{aabb} is a rectangular box whose faces are aligned with the coordinate axes. It can be defined by the minimum and maximum coordinates of the enclosed geometry along each axis, allowing efficient ray-box intersection tests. However, this fixed orientation can result in large amounts of empty space when objects are diagonally oriented, as illustrated in \cref{fig:slabs} on the left side.
 
-One approach to this problem was \gls{bvh} refitting, which updates the bounding volumes without rebuilding the entire hierarchy. However, refitting does not change the structure of the hierarchy and can therefore reduce traversal efficiency when the geometry changes significantly.
+Despite their limitations in geometric tightness, \glspl{aabb} are attractive for ray tracing because of their inexpensive intersection tests. However, the efficiency of a \gls{bvh} does not depend only on the bounding volumes themselves, but also on how geometric primitives are organized within the hierarchy.
 
-Another commonly used acceleration structure was the kd-tree, which recursively partitions space using axis-aligned splitting planes. In contrast, \glspl{bvh} group geometric primitives into sets enclosed by bounding volumes.
+Wald \cite{4342588} discussed the challenges of constructing efficient \glspl{bvh} for interactive applications. In dynamic scenes, where objects move or change shape, acceleration structures need to be updated frequently. This creates a trade-off between structures that can be constructed quickly but are less efficient to traverse and structures that provide better traversal performance but require more construction time.
 
-Rather than relying on refitting, Wald investigated how to construct high-quality \glspl{bvh} efficiently from scratch. He adapted techniques previously used for fast k-d tree construction to reduce the cost of building BVHs while maintaining efficient traversal.
+One approach to this problem is \gls{bvh} refitting, which updates the bounding volumes without rebuilding the entire hierarchy. However, refitting does not change the structure of the hierarchy and can therefore reduce traversal efficiency when the geometry changes significantly.
 
+Rather than relying on refitting, Wald investigated how to construct high-quality \glspl{bvh} efficiently from scratch. His approach adapted techniques previously used for k-d trees, which are acceleration structures that recursively partition space using axis-aligned planes. In contrast, \glspl{bvh} divide geometric primitives into groups enclosed by bounding volumes.
 
-\section{Supplemental Material Instructions}
-\label{sec:supplement_inst}
+The \gls{sah} estimates the traversal cost of different ways to divide geometric primitives between two child nodes. It considers both the surface areas of the resulting bounding volumes and the number of primitives they contain. Wald accelerated \gls{sah}-based construction using binning, where primitives are temporarily grouped into a fixed number of bins. Instead of evaluating every possible split position, only the boundaries between these bins are considered, reducing construction time while maintaining good traversal performance.
 
-In support of transparent research practices and long-term open science goals, you are encouraged to make your supplemental materials available on a publicly-accessible repository.
-Please describe the available supplemental materials in the \hyperref[sec:supplemental_materials]{Supplemental Materials} section.
-These details could include (1) what materials are available, (2) where they are hosted, and (3) any necessary omissions.
-
-\section{Figure Credits}
-\label{sec:figure_credits_inst}
-
-In the \hyperref[sec:figure_credits]{Figure Credits} section at the end of the paper, you should credit the original sources of any figures that were reproduced or modified.
-Include any license details necessary, as well as links to the original materials whenever possible.
-For credits to figures from academic papers, include a citation that is listed in the \textbf{References} section.
-An example is provided \hyperref[sec:figure_credits]{below}.
-
-\section{Example Section}
-
-Lorem\marginpar{\small You can use the margins for comments while editing the submission, but please remove the marginpar comments for submission.} ipsum dolor sit amet, consetetur sadipscing elitr, sed diam
-nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat,
-sed diam voluptua. At vero eos et accusam et justo duo dolores et ea
-rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem
-ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur
-sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et
-dolore magna aliquyam erat, sed diam
-voluptua~\cite{Kitware:2003,Max:1995:OMF}. At vero eos et accusam et
-justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea
-takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit
-amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor
-invidunt ut labore et dolore magna aliquyam erat, sed diam
-voluptua. At vero eos et accusam et justo duo dolores et ea
-rebum. Stet clita kasd gubergren, no sea takimata sanctus est.
-
-\section{Exposition}
-
-Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse
-molestie consequat, vel illum dolore eu feugiat nulla facilisis at
-vero eros et accumsan et iusto odio dignissim qui blandit praesent
-luptatum zzril delenit augue duis dolore te feugait nulla
-facilisi. Lorem ipsum dolor sit amet, consectetuer adipiscing elit,
-sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna
-aliquam erat volutpat~\cite{Kindlmann:1999:SAG}.
-
-\begin{equation}
-\sum_{j=1}^{z} j = \frac{z(z+1)}{2}
-\end{equation}
-
-\subsection{Lorem ipsum}
-
-Lorem ipsum dolor sit amet (see \cref{tab:vis_papers}), consetetur sadipscing elitr, sed diam
-nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat,
-sed diam voluptua. At vero eos et accusam et justo duo dolores et ea
-rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem
-ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur
-sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et
-dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam
-et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea
-takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit
-amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor
-invidunt ut labore et dolore magna aliquyam erat, sed diam
-voluptua. At vero eos et accusam et justo duo dolores et ea
-rebum. 
-
-\begin{table}[tb]
-  \caption{VIS/VisWeek accepted/presented papers: 1990--2016.}
-  \label{tab:vis_papers}
-  \scriptsize%
-	\centering%
-  \begin{tabular}{%
-	r%
-	*{7}{c}%
-	*{2}{r}%
-	}
-  \toprule
-   year & \rotatebox{90}{Vis/SciVis} &   \rotatebox{90}{SciVis conf} &   \rotatebox{90}{InfoVis} &   \rotatebox{90}{VAST} &   \rotatebox{90}{VAST conf} &   \rotatebox{90}{TVCG @ VIS} &   \rotatebox{90}{CG\&A @ VIS} &   \rotatebox{90}{VIS/VisWeek} \rotatebox{90}{incl. TVCG/CG\&A}   &   \rotatebox{90}{VIS/VisWeek} \rotatebox{90}{w/o TVCG/CG\&A}   \\
-  \midrule
-	2016 & 30 &   & 37 & 33 & 15 & 23 & 10 & 148 & 115 \\
-  2015 & 33 & 9 & 38 & 33 & 14 & 17 & 15 & 159 & 127 \\
-  2014 & 34 &   & 45 & 33 & 21 & 20 &   & 153 & 133 \\
-  2013 & 31 &   & 38 & 32 &   & 20 &   & 121 & 101 \\
-  2012 & 42 &   & 44 & 30 &   & 23 &   & 139 & 116 \\
-  2011 & 49 &   & 44 & 26 &   & 20 &   & 139 & 119 \\
-  2010 & 48 &   & 35 & 26 &   &   &   & 109 & 109 \\
-  2009 & 54 &   & 37 & 26 &   &   &   & 117 & 117 \\
-  2008 & 50 &   & 28 & 21 &   &   &   & 99 & 99 \\
-  2007 & 56 &   & 27 & 24 &   &   &   & 107 & 107 \\
-  2006 & 63 &   & 24 & 26 &   &   &   & 113 & 113 \\
-  2005 & 88 &   & 31 &   &   &   &   & 119 & 119 \\
-  2004 & 70 &   & 27 &   &   &   &   & 97 & 97 \\
-  2003 & 74 &   & 29 &   &   &   &   & 103 & 103 \\
-  2002 & 78 &   & 23 &   &   &   &   & 101 & 101 \\
-  2001 & 74 &   & 22 &   &   &   &   & 96 & 96 \\
-  2000 & 73 &   & 20 &   &   &   &   & 93 & 93 \\
-  1999 & 69 &   & 19 &   &   &   &   & 88 & 88 \\
-  1998 & 72 &   & 18 &   &   &   &   & 90 & 90 \\
-  1997 & 72 &   & 16 &   &   &   &   & 88 & 88 \\
-  1996 & 65 &   & 12 &   &   &   &   & 77 & 77 \\
-  1995 & 56 &   & 18 &   &   &   &   & 74 & 74 \\
-  1994 & 53 &   &   &   &   &   &   & 53 & 53 \\
-  1993 & 55 &   &   &   &   &   &   & 55 & 55 \\
-  1992 & 53 &   &   &   &   &   &   & 53 & 53 \\
-  1991 & 50 &   &   &   &   &   &   & 50 & 50 \\
-  1990 & 53 &   &   &   &   &   &   & 53 & 53 \\
-  \midrule
-  \textbf{sum} & \textbf{1545} & \textbf{9} & \textbf{632} & \textbf{310} & \textbf{50} & \textbf{123} & \textbf{25} & \textbf{2694} & \textbf{2546} \\
-  \bottomrule
-  \end{tabular}%
-\end{table}
-
-\subsection{Filler Subsection to Flush Out the Paper}
-
-Lorem ipsum dolor sit amet (see \cref{fig:vis_papers}), consetetur sadipscing elitr, sed diam
-nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat,
-sed diam voluptua. At vero eos et accusam et justo duo dolores et ea
-rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem
-ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur
-sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et
-dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam
-et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea
-takimata sanctus est Lorem ipsum dolor sit amet. 
-
-\subsubsection{Filler Subsubsection to Flush Out the Paper}
-
-\lipsum[1-2]% Just add some more arbitrary text so we see a fuller paper example
-
-\begin{figure}[tb]
- \centering % avoid the use of \begin{center}...\end{center} and use \centering instead (more compact)
- \includegraphics[width=\columnwidth, alt={A line graph showing paper counts between 0 and 160 from 1990 to 2016 for 9 venues.}]{paper-count-2016}
- \caption{A visualization of the 1990--2016 data from \cref{tab:vis_papers}, recreated based on Fig.\ 1 from \cite{Isenberg:2017:VMC} and is in the public domain.}
- \label{fig:vis_papers}
-\end{figure}
-
-\subsubsection{Filler Subsubsection to Flush Out the Paper}
-
-Duis autem~\cite{Lorensen:1987:MCA}\footnote{The algorithm behind
-Marching Cubes \cite{Lorensen:1987:MCA} had already been
-described by Wyvill et al. \cite{Wyvill:1986:DSS} a year
-earlier.} vel eum iriure dolor in hendrerit
-in vulputate velit esse molestie consequat,\footnote{Footnotes
-appear at the bottom of the column.} vel illum dolore eu
-feugiat nulla facilisis at vero eros et accumsan et iusto odio
-dignissim qui blandit praesent luptatum zzril delenit augue duis
-dolore te feugait nulla facilisi. Lorem ipsum dolor sit amet,
-consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt
-ut laoreet dolore magna aliquam erat volutpat.
+While Wald's approach improved the efficiency of constructing high-quality \glspl{bvh}, it did not address the limitations of the bounding volumes themselves. \glspl{aabb} can still enclose significant amounts of empty space, motivating later research into tighter bounding-volume representations.
 
 
-\paragraph{Filler Paragraph to Flush Out the Paper}
+Following the work on efficient \gls{bvh} construction, Karras and Aila \cite{FastParallelBVHConstruction} proposed a massively parallel construction algorithm using GPUs. Unlike Wald's approach, which selected suitable splits during construction, their method first constructed a \gls{bvh} quickly and then improved its quality by restructuring small parts of the hierarchy, called treelets. By optimizing these treelets in parallel, they were able to significantly improve traversal performance while keeping construction times low. In their experiments across 20 test scenes, their approach achieved over 90\% of the ray tracing performance of a high-quality offline construction method, demonstrating that efficient GPU-based construction could produce high-quality \glspl{bvh}.
 
-Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper
-suscipit lobortis nisl ut aliquip ex ea commodo
-consequat~\cite{Nielson:1991:TAD}. Duis autem vel eum iriure dolor in
-hendrerit in vulputate velit esse molestie consequat, vel illum dolore
-eu feugiat nulla facilisis at vero eros et accumsan et iusto odio
-dignissim qui blandit praesent luptatum zzril delenit augue duis
-dolore te feugait nulla facilisi.
-
-This is a test: \glslink{obb}{Click here for OBB}.
+While these approaches improved the efficiency of constructing high-quality \glspl{bvh}, they did not eliminate the limitations of axis-aligned bounding volumes. \glspl{aabb} can still enclose significant amounts of empty space, motivating later research into tighter bounding-volume representations.
 
 \section{Conclusion}
 
-\lipsum[1]%
+
+\newpage
+\newpage
 
 
 \printglossary[
@@ -393,32 +247,10 @@ This is a test: \glslink{obb}{Click here for OBB}.
     title={List of Abbreviations}
 ]
 
-
-\section*{Supplemental Materials}
-\label{sec:supplemental_materials}
-
-Refer to the instructions for this section (\cref{sec:supplement_inst}).
-Below is an example you can follow that includes the actual supplemental material for this template:
-
-All supplemental materials are available on OSF at \url{https://doi.org/10.17605/OSF.IO/2NBSG}, released under a CC BY 4.0 license.
-In particular, they include (1) Excel files containing the data for and analyses for creating \cref{tab:vis_papers} and \cref{fig:vis_papers}, (2) figure images in multiple formats, and (3) a full version of this paper with all appendices.
-Our other code is intellectual property of a corporation---Starbucks Research---and there is no feasible way to share it publicly.
-
-
-\section*{Figure Credits}
-\label{sec:figure_credits}
-
-Refer to the instructions for this section (\cref{sec:figure_credits_inst}).
-Here are the actual figure credits for this template:
-
-\Cref{fig:teaser} image credit: Dominik Moritz, licensed under \href{https://creativecommons.org/public-domain/cc0/}{CC0}.
-
-\Cref{fig:vis_papers} is a partial recreation of Fig.\ 1 from \cite{Isenberg:2017:VMC}, which is in the public domain.
-
 %% if specified like this the section will be committed in review mode
-\acknowledgments{
-The authors wish to thank A, B, and C. This work was supported in part by
-a grant from XYZ.}
+%%\acknowledgments{
+%%The authors wish to thank A, B, and C. This work was supported in part by
+%%a grant from XYZ.}
 
 %\bibliographystyle{abbrv}
 \bibliographystyle{abbrv-doi}

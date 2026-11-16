@@ -225,3 +225,20 @@ articleno = {79},
 numpages = {10}
 }
 
+@inproceedings{FastParallelBVHConstruction,
+author = {Karras, Tero and Aila, Timo},
+title = {Fast parallel construction of high-quality bounding volume hierarchies},
+year = {2013},
+isbn = {9781450321358},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/2492045.2492055},
+doi = {10.1145/2492045.2492055},
+abstract = {We propose a new massively parallel algorithm for constructing high-quality bounding volume hierarchies (BVHs) for ray tracing. The algorithm is based on modifying an existing BVH to improve its quality, and executes in linear time at a rate of almost 40M triangles/sec on NVIDIA GTX Titan. We also propose an improved approach for parallel splitting of triangles prior to tree construction. Averaged over 20 test scenes, the resulting trees offer over 90\% of the ray tracing performance of the best offline construction method (SBVH), while previous fast GPU algorithms offer only about 50\%. Compared to state-of-the-art, our method offers a significant improvement in the majority of practical workloads that need to construct the BVH for each frame. On the average, it gives the best overall performance when tracing between 7 million and 60 billion rays per frame. This covers most interactive applications, product and architectural design, and even movie rendering.},
+booktitle = {Proceedings of the 5th High-Performance Graphics Conference},
+pages = {89–99},
+numpages = {11},
+keywords = {ray tracing, bounding volume hierarchies},
+location = {Anaheim, California},
+series = {HPG '13}
+}
