@@ -1,0 +1,21 @@
+{
+	"latex-workshop.latex.autoBuild.run": "onSave",
+	"latex-workshop.latex.recipes": [
+		{
+			"name": "Make",
+			"tools": [
+				"make"
+			]
+		}
+	],
+	"latex-workshop.latex.tools": [
+		{
+			"name": "make",
+			"command": "make",
+			"args": [
+				"all"
+			]
+		}
+	],
+	"latex-workshop.latex.recipe.default": "first"
+}
