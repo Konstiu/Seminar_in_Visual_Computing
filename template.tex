@@ -233,14 +233,88 @@ While Wald's approach improved the efficiency of constructing high-quality \glsp
 
 Following the work on efficient \gls{bvh} construction, Karras and Aila \cite{FastParallelBVHConstruction} proposed a massively parallel construction algorithm using GPUs. Unlike Wald's approach, which selected suitable splits during construction, their method first constructed a \gls{bvh} quickly and then improved its quality by restructuring small parts of the hierarchy, called treelets. By optimizing these treelets in parallel, they were able to significantly improve traversal performance while keeping construction times low. In their experiments across 20 test scenes, their approach achieved over 90\% of the ray tracing performance of a high-quality offline construction method, demonstrating that efficient GPU-based construction could produce high-quality \glspl{bvh}.
 
-While these approaches improved the efficiency of constructing high-quality \glspl{bvh}, they did not eliminate the limitations of axis-aligned bounding volumes. \glspl{aabb} can still enclose significant amounts of empty space, motivating later research into tighter bounding-volume representations.
+While these approaches improved the efficiency of constructing high-quality \glspl{bvh}, they did not eliminate the limitations of axis-aligned bounding volumes. Meister et al. \cite{https://doi.org/10.1111/cgf.142662} pointed out that \glspl{aabb} can poorly approximate long, thin, or diagonally oriented geometry, such as hair and fur. This can result in significant overlap between neighboring bounding volumes and increase the number of unnecessary intersection tests. Tighter bounding volumes, such as \glspl{obb}, can reduce these problems, but introduce additional storage and traversal costs.
+
+\section{Modern Approaches to Tighter Bounding Volumes}
+
+While the previously discussed approaches improved the efficiency of \glspl{bvh} in different ways, efficient construction alone does not solve the limitations of axis-aligned bounding volumes. In particular, \glspl{aabb} can enclose significant amounts of empty space when the geometry is diagonally oriented or has an irregular shape. This has motivated research into alternative bounding volume representations that can more tightly approximate the enclosed geometry. One such approach is the use of \glspl{obb}, which can be rotated to better fit the geometry they enclose. This tighter fit can reduce unnecessary intersection tests, but also introduces additional storage and traversal costs compared to \glspl{aabb}.
+
+\subsection{Oriented Bounding Boxes}
+
+The use of \glspl{obb} in hierarchical structures was already investigated by Gottschalk et al. in 1996 \cite{10.1145/237170.237244}, primarily for collision detection. Constructing tightly fitting \glspl{obb} requires determining a suitable orientation for the enclosed geometry. Gottschalk et al. addressed this by using a covariance-matrix-based method to estimate the orientation of the bounding boxes and recursively dividing the geometry to construct an \gls{obb} hierarchy. Their work demonstrated that \gls{obb} hierarchies could be used effectively for collision detection despite the additional complexity of constructing and testing oriented bounding boxes.
+
+Their work further demonstrated that \gls{obb} hierarchies could be used effectively for collision detection despite the additional complexity of constructing and testing oriented bounding boxes. They also compared their approach directly with \gls{aabb}-based hierarchies, showing that \glspl{obb} could approximate complex geometry more tightly and reduce the number of bounding-volume tests in certain collision-detection scenarios.
+
+While Gottschalk et al. demonstrated the potential of \gls{obb} hierarchies for collision detection, their efficient construction remained an important challenge. More recently, Vitsas et al. \cite{https://doi.org/10.1111/cgf.14758} investigated how to construct \gls{obb} hierarchies efficiently for ray tracing. 
+
+\subsection{Parallel Transformation of BVHs into OBB Trees}
+
+While the general potential of \gls{obb} hierarchies had been established, their
+construction was long considered too expensive for ray tracing. Vitsas et al.
+\cite{https://doi.org/10.1111/cgf.14758} approached this problem in two steps:
+they first accelerated the extraction of a single tight \gls{obb}, and then
+extended this extraction to transform an entire existing hierarchy in parallel.
+
+Determining a tight \gls{obb} requires estimating a suitable orientation for the
+enclosed geometry. Exact algorithms are too expensive for practical use, and
+statistical estimates of the dominant directions, such as principal component
+analysis, have limited accuracy; small orientation errors can propagate and
+accumulate when constructing a hierarchy. Vitsas et al. therefore built on DiTO
+\cite{Larsson2011DiTO}, an approximate algorithm that estimates the orientation
+from a small number of extreme points of the geometry: extreme points along
+predefined directions define a large base triangle, on which two opposing
+tetrahedra are constructed, and the best orientation is selected among
+candidates derived from this ditetrahedron. Since these steps operate on
+comparatively few points, the authors could map the algorithm to the GPU, where
+many points are processed simultaneously. For standalone \gls{obb} extraction
+from large point sets, this parallelization achieved an average speedup of
+15.7$\times$ over the reference CPU implementation, with the largest inputs
+benefiting most.
+
+Applying this extraction independently to every node of a hierarchy, however,
+would process the same geometry repeatedly at different levels of the tree. The
+key insight of their agglomerative extension is that a node does not need its
+complete subtree to estimate its orientation. Instead, each leaf computes the
+extreme projections of its vertices along a fixed set of axes. These compact
+extrema are merged bottom-up, with each parent combining the values of its
+children, so that every node obtains a small proxy of its subtree. The
+\gls{obb} orientation of each node is then derived from this proxy alone. A
+subsequent fitting step, in which every vertex independently traverses the path
+to the root and tightens the extents of the \glspl{obb} it passes through,
+ensures that each \gls{obb} fully encloses its geometry. Because the node
+linkage of the original tree is never modified, the transformation operates as a
+post-processing step on top of any existing \gls{bvh} builder, including the
+fast GPU-based construction methods discussed above.
+
+The evaluation of Vitsas et al. shows that the traversal gains depend strongly
+on the scene. For geometry dominated by thin, curved structures, such as fur,
+\glspl{obb} reduced the average number of bounding-volume tests roughly
+tenfold and accelerated ray tracing by more than an order of magnitude for
+secondary rays, while scenes dominated by axis-aligned geometry saw little or no
+improvement. These gains come at the cost of a conversion pass, additional
+memory for the oriented bounds, and a transformation of each ray into the local
+frame of every visited node during traversal.
+
+A remaining limitation, acknowledged by the authors, is that the primitive
+grouping of the reused hierarchy was optimized for \glspl{aabb} and is
+therefore not necessarily well suited for \glspl{obb}. This observation
+motivated later methods that incorporate tighter bounding volumes into the
+hierarchy construction itself.
 
 \section{Conclusion}
 
 
 \newpage
-\newpage
 
+
+\section*{Supplemental Materials}
+
+Figures 1 and 2 were generated programmatically using Blender. The corresponding Python scripts and instructions for reproducing the visualizations are available at \url{https://github.com/Konstiu/Seminar_in_Visual_Computing/tree/main/scripts}.
+
+
+\section*{Figure Credits}
+
+Figures 1 and 2 were created by the author using Blender.
 
 \printglossary[
     type=\acronymtype,
