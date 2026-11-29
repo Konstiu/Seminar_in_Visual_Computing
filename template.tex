@@ -140,20 +140,20 @@
 %% \section{Introduction} %for journal use above \firstsection{..} instead
 Ray tracing has become an increasingly important technique in computer graphics due to its ability to simulate realistic lighting effects, including reflections, refractions, and shadows. However, its computational complexity has historically limited its use in real-time applications.
 
-Advances in GPU architectures and dedicated ray tracing hardware have significantly improved its performance, enabling ray tracing in increasingly complex and interactive scenes. Nevertheless, efficiently determining ray-geometry intersections remains a fundamental challenge.
+Advances in GPU architectures and dedicated ray tracing hardware have significantly improved its performance, enabling ray tracing in more complex and interactive scenes. Nevertheless, efficiently determining ray-geometry intersections remains a fundamental challenge.
 
 \Glspl{bvh} are widely used to address this problem. Traditionally, these structures rely on \Glspl{aabb}, which allow efficient intersection tests but may poorly approximate certain geometric configurations. This has motivated research into tighter bounding volumes that can reduce unnecessary intersection tests while maintaining efficient traversal.
 
 This paper reviews the evolution of bounding volume techniques for ray tracing, from classical approaches to recent developments involving \Gls{obb}, \Gls{kdop}, and other advanced representations. Particular attention is given to the trade-offs between bounding volume tightness, traversal efficiency, construction cost, and hardware compatibility.
 
 \section{Early Bounding Volume Hierarchies}
-By 1980, researchers had already recognized that a naive ray tracing algorithm that tests every ray against every object in a scene is not feasible for anything but the simplest scenes. For each ray, the number of intersection tests grows linearly with the number of objects in the scene, which can quickly become computationally expensive as scene complexity increases. \cite{10.1145/800250.807479}
+By 1980, researchers had already recognized that a naive ray tracing algorithm that tests every ray against every object in a scene is not feasible for anything but the simplest scenes. Since the number of intersection tests grows linearly with the number of objects in the scene, the cost quickly becomes prohibitive as scene complexity increases \cite{10.1145/800250.807479}.
 
 One of the early approaches to representing complex scenes was to approximate the surfaces of objects with polygons. However, to achieve a good approximation, a large number of polygons was needed. To reduce the computational cost of rendering such complex scenes, Rubin and Whitted \cite{10.1145/800250.807479} introduced a new concept. They proposed a hierarchical data structure that allowed them to quickly eliminate large portions of the scene by testing rays against bounding volumes that enclose groups of objects.
 
 They suggested using scaled and rotated rectangular parallelepipeds as bounding volumes. If a ray intersected a bounding volume, it would then be tested against the smaller volumes at the next level of the hierarchy. Otherwise, the entire group of objects could be skipped. This approach significantly reduced the number of intersection tests required for each ray, making ray tracing more feasible for complex scenes. \cref{fig:teaser} illustrates this basic principle, showing how entire branches of the hierarchy can be skipped when a ray misses their bounding volumes.
 
-Not satisfied with the approach of using arbitrary parallelepipeds, Kay and Kajiya \cite{10.1145/15922.15916} proposed an algorithm, which is supposed to be three times faster than Rubin and Whitted's approach. They were trying to create a way to have a tighter bounding box since then the approximation would be better. However, they did not want to use arbitrary parallelepipeds, since they have a complexity overhead. They proposed to use bounding volumes which are constructed of planes. 
+Kay and Kajiya \cite{10.1145/15922.15916} observed that the arbitrary orientation of parallelepipeds adds overhead to every intersection test, and therefore sought a bounding volume that is both tighter and cheaper to test against. They proposed bounding volumes constructed from planes, and reported their method to be several times faster than previous approaches.
 They describe a plane using
 
 \[
@@ -171,24 +171,24 @@ C
 \end{pmatrix}.
 \]
 
-They further used combined pairs of parallel plains to form slabs, meaning one plan on one side of the object and one on the other side. The $d$ described the offset of the plane from the origin. Meaning they defined $d_i^{\mathrm{near}}$ and $d_i^{\mathrm{far}}$ for each plane $\hat{P}_i$. Using an arbitrary number of those slabs, they could relatively tightly bound an object, as illustrated in \cref{fig:slabs} on the left side. When calculating the intersection of a ray with these new planes, there is where it gets interesting. They used the following formula to calculate the intersection of the ray with the plane: The ray is defined as 
+Pairs of parallel planes form slabs that bound the object from opposite sides, where $d$ denotes the offset of a plane from the origin. For each orientation $\hat{P}_i$, the offsets $d_i^{\mathrm{near}}$ and $d_i^{\mathrm{far}}$ are chosen to lie tightly against the geometry. Combining an arbitrary number of such slabs yields a bounding volume that can approximate the convex hull of an object arbitrarily tightly, as illustrated in \cref{fig:slabs} (right). To test a ray against these planes, the ray is defined as
 
 \[
 R = \hat{a}t + b,
 \]
 
-where $\hat{a}$ is the direction of the ray, $b$ is the origin of the ray, and $t$ is a scalar. The intersection of the ray with a plane is then calculated as
+where $\hat{a}$ is the ray direction, $b$ the ray origin, and $t$ a scalar parameter. The intersection of the ray with a plane is then calculated as
 
 \[
 t = \frac{d_i - \hat{P}_i \cdot b}{\hat{P}_i \cdot \hat{a}}.
 \]
 
-Kay and Kajiya then used the intersection of the ray with the planes to determine if the ray intersects the bounding volume. Since the plane-normal directions were predefined, they could precompute both dot products and reuse their results for multiple bounding-volume intersection tests. They defined a new Formula for the intersection of the ray: 
+Kay and Kajiya then used the intersection of the ray with the planes to determine whether the ray intersects the bounding volume. Because the plane-normal directions are fixed, the two dot products can be precomputed once per ray and normal direction and reused across all bounding volumes. The intersection test then simplifies to
 
 \[
-t = (d_i - S)T.
+t = (d_i - S)T,
 \]
-where $S = \hat{P}_i \cdot b$ and $T = \frac{1}{\hat{P}_i \cdot \hat{a}}$ which are both constant for a given ray and plane-normal direction. 
+where $S = \hat{P}_i \cdot b$ and $T = \frac{1}{\hat{P}_i \cdot \hat{a}}$ are constant for a given ray and normal direction.
 
 \begin{figure}[tb]
     \centering
@@ -205,18 +205,16 @@ where $S = \hat{P}_i \cdot b$ and $T = \frac{1}{\hat{P}_i \cdot \hat{a}}$ which 
     \label{fig:slabs}
 \end{figure}
 
-Since the plane-normal directions were predefined and shared across the bounding volumes, Kay and Kajiya could precompute \(S\) and \(T\) once per ray and normal direction. These values could then be reused for multiple bounding-volume intersection tests.
+Without precomputation, each ray-plane intersection requires two dot products, one subtraction, and one division; with $S$ and $T$ precomputed, only one subtraction and one multiplication remain per plane, i.e., two of each plus a comparison for a complete slab. This substantially reduces the cost of intersection testing and makes tighter bounding volumes practical.
 
-Before precomputation, each ray-plane intersection required two dot products, one subtraction, and one division. After precomputation, the intersection calculation required only one subtraction and one multiplication per plane. For an entire slab, this results in two subtractions, two multiplications, and a comparison. This significantly reduced the computational cost of intersection testing, making the use of tighter bounding volumes more practical.
+Additional slabs tighten the bounding volume but increase the number of intersection tests; the precomputation reduces this overhead and thus allows tightness to be traded against per-test cost.
 
-Although using more slabs allows tighter bounding volumes, it also increases the number of intersection tests required. Their precomputation reduced this overhead, allowing a balance between bounding volume tightness and intersection efficiency.
-
-Worth mentioning is that Kay and Kajiya also proposed an algorithm for ray traversal through the hierarchy. A simple approach would be to traverse each branch of the hierarchy depth-first. However, since bounding volumes can contain empty space, the ray may intersect the bounding volume of object A even if the actual intersection with the object B is closer along to the ray.  
+Kay and Kajiya also proposed an algorithm for ray traversal through the hierarchy. A naive depth-first traversal visits the branches in an arbitrary order, and because bounding volumes contain empty space, a ray may enter the volume of a distant object before it intersects a closer one. Their traversal instead queries candidate volumes in the order in which the ray enters them, so that once a close intersection is found, all volumes with larger entry distances can be skipped.  
 
 
 \section{The Rise of Axis-Aligned Bounding Boxes}
 
-A commonly used bounding volume in \glspl{bvh} is the \gls{aabb} \cite{https://doi.org/10.1111/cgf.142662}. An \gls{aabb} is a rectangular box whose faces are aligned with the coordinate axes. It can be defined by the minimum and maximum coordinates of the enclosed geometry along each axis, allowing efficient ray-box intersection tests. However, this fixed orientation can result in large amounts of empty space when objects are diagonally oriented, as illustrated in \cref{fig:slabs} on the left side.
+The most widely used bounding volume in \glspl{bvh} is the \gls{aabb} \cite{https://doi.org/10.1111/cgf.142662}: a box aligned with the coordinate axes, defined by the minimum and maximum coordinates of the enclosed geometry along each axis. This alignment enables very efficient ray-box intersection tests, but the fixed orientation can leave large amounts of empty space for diagonally oriented geometry, as shown in \cref{fig:slabs} (left).
 
 Despite their limitations in geometric tightness, \glspl{aabb} are attractive for ray tracing because of their inexpensive intersection tests. However, the efficiency of a \gls{bvh} does not depend only on the bounding volumes themselves, but also on how geometric primitives are organized within the hierarchy.
 
@@ -226,30 +224,27 @@ One approach to this problem is \gls{bvh} refitting, which updates the bounding 
 
 Rather than relying on refitting, Wald investigated how to construct high-quality \glspl{bvh} efficiently from scratch. His approach adapted techniques previously used for k-d trees, which are acceleration structures that recursively partition space using axis-aligned planes. In contrast, \glspl{bvh} divide geometric primitives into groups enclosed by bounding volumes.
 
-The \gls{sah} estimates the traversal cost of different ways to divide geometric primitives between two child nodes. It considers both the surface areas of the resulting bounding volumes and the number of primitives they contain. Wald accelerated \gls{sah}-based construction using binning, where primitives are temporarily grouped into a fixed number of bins. Instead of evaluating every possible split position, only the boundaries between these bins are considered, reducing construction time while maintaining good traversal performance.
+The \gls{sah} estimates the traversal cost of a candidate split from the surface areas of the resulting child volumes and the number of primitives they contain. Wald accelerated \gls{sah}-based construction using binning, where primitives are temporarily grouped into a fixed number of bins. Instead of evaluating every possible split position, only the boundaries between these bins are considered, reducing construction time while maintaining good traversal performance.
 
-While Wald's approach improved the efficiency of constructing high-quality \glspl{bvh}, it did not address the limitations of the bounding volumes themselves. \glspl{aabb} can still enclose significant amounts of empty space, motivating later research into tighter bounding-volume representations.
-
-
-Following the work on efficient \gls{bvh} construction, Karras and Aila \cite{FastParallelBVHConstruction} proposed a massively parallel construction algorithm using GPUs. Unlike Wald's approach, which selected suitable splits during construction, their method first constructed a \gls{bvh} quickly and then improved its quality by restructuring small parts of the hierarchy, called treelets. By optimizing these treelets in parallel, they were able to significantly improve traversal performance while keeping construction times low. In their experiments across 20 test scenes, their approach achieved over 90\% of the ray tracing performance of a high-quality offline construction method, demonstrating that efficient GPU-based construction could produce high-quality \glspl{bvh}.
+Following the work on efficient \gls{bvh} construction, Karras and Aila \cite{FastParallelBVHConstruction} proposed a massively parallel construction algorithm using GPUs. Unlike Wald's approach, which selected suitable splits during construction, their method first constructed a \gls{bvh} quickly and then improved its quality by restructuring small parts of the hierarchy, called treelets. By optimizing these treelets in parallel, they were able to significantly improve traversal performance while keeping construction times low. Averaged over 20 test scenes, their trees achieved over 90\% of the ray tracing performance of the best offline construction method, demonstrating that efficient GPU-based construction can produce high-quality \glspl{bvh}.
 
 While these approaches improved the efficiency of constructing high-quality \glspl{bvh}, they did not eliminate the limitations of axis-aligned bounding volumes. Meister et al. \cite{https://doi.org/10.1111/cgf.142662} pointed out that \glspl{aabb} can poorly approximate long, thin, or diagonally oriented geometry, such as hair and fur. This can result in significant overlap between neighboring bounding volumes and increase the number of unnecessary intersection tests. Tighter bounding volumes, such as \glspl{obb}, can reduce these problems, but introduce additional storage and traversal costs.
 
 \section{Modern Approaches to Tighter Bounding Volumes}
 
-While the previously discussed approaches improved the efficiency of \glspl{bvh} in different ways, efficient construction alone does not solve the limitations of axis-aligned bounding volumes. In particular, \glspl{aabb} can enclose significant amounts of empty space when the geometry is diagonally oriented or has an irregular shape. This has motivated research into alternative bounding volume representations that can more tightly approximate the enclosed geometry. One such approach is the use of \glspl{obb}, which can be rotated to better fit the geometry they enclose. This tighter fit can reduce unnecessary intersection tests, but also introduces additional storage and traversal costs compared to \glspl{aabb}.
+The construction methods discussed so far improve how primitives are grouped, but not the shape of the bounding volumes themselves. This section reviews bounding volume representations that approximate the enclosed geometry more tightly than \glspl{aabb}, starting with \glspl{obb}, which can be rotated to better fit the geometry they enclose.
 
 \subsection{Oriented Bounding Boxes}
 
-The use of \glspl{obb} in hierarchical structures was already investigated by Gottschalk et al. in 1996 \cite{10.1145/237170.237244}, primarily for collision detection. Constructing tightly fitting \glspl{obb} requires determining a suitable orientation for the enclosed geometry. Gottschalk et al. addressed this by using a covariance-matrix-based method to estimate the orientation of the bounding boxes and recursively dividing the geometry to construct an \gls{obb} hierarchy. Their work demonstrated that \gls{obb} hierarchies could be used effectively for collision detection despite the additional complexity of constructing and testing oriented bounding boxes.
+The use of \glspl{obb} in hierarchical structures was investigated as early as 1996 by Gottschalk et al., primarily for collision detection \cite{10.1145/237170.237244}. Constructing a tight \gls{obb} requires determining a suitable orientation for the enclosed geometry, which they estimated with a covariance-matrix-based method before recursively dividing the geometry into an \gls{obb} hierarchy.
 
-Their work further demonstrated that \gls{obb} hierarchies could be used effectively for collision detection despite the additional complexity of constructing and testing oriented bounding boxes. They also compared their approach directly with \gls{aabb}-based hierarchies, showing that \glspl{obb} could approximate complex geometry more tightly and reduce the number of bounding-volume tests in certain collision-detection scenarios.
+In direct comparisons with \gls{aabb}-based hierarchies, their \glspl{obb} approximated complex geometry more tightly and reduced the number of bounding-volume tests in several collision-detection scenarios, at the cost of more expensive construction and intersection tests.
 
-While Gottschalk et al. demonstrated the potential of \gls{obb} hierarchies for collision detection, their efficient construction remained an important challenge. More recently, Vitsas et al. \cite{https://doi.org/10.1111/cgf.14758} investigated how to construct \gls{obb} hierarchies efficiently for ray tracing. 
+While Gottschalk et al. demonstrated the potential of \gls{obb} hierarchies, their efficient construction long remained an open problem. 
 
 \subsection{Parallel Transformation of BVHs into OBB Trees}
 
-While the general potential of \gls{obb} hierarchies had been established, their construction was long considered too expensive for ray tracing. Vitsas et al. \cite{https://doi.org/10.1111/cgf.14758} approached this problem in two steps: they first accelerated the extraction of a single tight \gls{obb}, and then extended this extraction to transform an entire existing hierarchy in parallel. 
+Vitsas et al. \cite{https://doi.org/10.1111/cgf.14758} addressed this problem in two steps: they first accelerated the extraction of a single tight \gls{obb}, and then extended this extraction to transform an entire existing hierarchy in parallel. 
 
 Determining a tight \gls{obb} requires estimating a suitable orientation for the enclosed geometry. Exact algorithms are too expensive for practical use, and statistical estimates of the dominant directions, such as principal component analysis, have limited accuracy; small orientation errors can propagate and accumulate when constructing a hierarchy. Vitsas et al. therefore built on DiTO \cite{Larsson2011DiTO}, an approximate algorithm that estimates the orientation from a small number of extreme points of the geometry: extreme points along predefined directions define a large base triangle, on which two opposing tetrahedra are constructed, and the best orientation is selected among candidates derived from this ditetrahedron. Since these steps operate on comparatively few points, the authors could map the algorithm to the GPU, where many points are processed simultaneously. For standalone \gls{obb} extraction from large point sets, this parallelization achieved an average speedup of 15.7$\times$ over the reference CPU implementation, with the largest inputs benefiting most.
 
@@ -267,12 +262,12 @@ A remaining limitation, acknowledged by the authors, is that the primitive group
 
 \section*{Supplemental Materials}
 
-Figures 1 and 2 were generated programmatically using Blender. The corresponding Python scripts and instructions for reproducing the visualizations are available at \url{https://github.com/Konstiu/Seminar_in_Visual_Computing/tree/main/scripts}.
+\Cref{fig:teaser} and \Cref{fig:slabs} were generated programmatically using Blender. The corresponding Python scripts and instructions for reproducing the visualizations are available at \url{https://github.com/Konstiu/Seminar_in_Visual_Computing/tree/main/scripts}.
 
 
 \section*{Figure Credits}
 
-Figures 1 and 2 were created by the author using Blender.
+\Cref{fig:teaser} and \Cref{fig:slabs} were created by the author using Blender.
 
 \printglossary[
     type=\acronymtype,
