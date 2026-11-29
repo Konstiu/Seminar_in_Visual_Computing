@@ -249,57 +249,15 @@ While Gottschalk et al. demonstrated the potential of \gls{obb} hierarchies for 
 
 \subsection{Parallel Transformation of BVHs into OBB Trees}
 
-While the general potential of \gls{obb} hierarchies had been established, their
-construction was long considered too expensive for ray tracing. Vitsas et al.
-\cite{https://doi.org/10.1111/cgf.14758} approached this problem in two steps:
-they first accelerated the extraction of a single tight \gls{obb}, and then
-extended this extraction to transform an entire existing hierarchy in parallel.
+While the general potential of \gls{obb} hierarchies had been established, their construction was long considered too expensive for ray tracing. Vitsas et al. \cite{https://doi.org/10.1111/cgf.14758} approached this problem in two steps: they first accelerated the extraction of a single tight \gls{obb}, and then extended this extraction to transform an entire existing hierarchy in parallel. 
 
-Determining a tight \gls{obb} requires estimating a suitable orientation for the
-enclosed geometry. Exact algorithms are too expensive for practical use, and
-statistical estimates of the dominant directions, such as principal component
-analysis, have limited accuracy; small orientation errors can propagate and
-accumulate when constructing a hierarchy. Vitsas et al. therefore built on DiTO
-\cite{Larsson2011DiTO}, an approximate algorithm that estimates the orientation
-from a small number of extreme points of the geometry: extreme points along
-predefined directions define a large base triangle, on which two opposing
-tetrahedra are constructed, and the best orientation is selected among
-candidates derived from this ditetrahedron. Since these steps operate on
-comparatively few points, the authors could map the algorithm to the GPU, where
-many points are processed simultaneously. For standalone \gls{obb} extraction
-from large point sets, this parallelization achieved an average speedup of
-15.7$\times$ over the reference CPU implementation, with the largest inputs
-benefiting most.
+Determining a tight \gls{obb} requires estimating a suitable orientation for the enclosed geometry. Exact algorithms are too expensive for practical use, and statistical estimates of the dominant directions, such as principal component analysis, have limited accuracy; small orientation errors can propagate and accumulate when constructing a hierarchy. Vitsas et al. therefore built on DiTO \cite{Larsson2011DiTO}, an approximate algorithm that estimates the orientation from a small number of extreme points of the geometry: extreme points along predefined directions define a large base triangle, on which two opposing tetrahedra are constructed, and the best orientation is selected among candidates derived from this ditetrahedron. Since these steps operate on comparatively few points, the authors could map the algorithm to the GPU, where many points are processed simultaneously. For standalone \gls{obb} extraction from large point sets, this parallelization achieved an average speedup of 15.7$\times$ over the reference CPU implementation, with the largest inputs benefiting most.
 
-Applying this extraction independently to every node of a hierarchy, however,
-would process the same geometry repeatedly at different levels of the tree. The
-key insight of their agglomerative extension is that a node does not need its
-complete subtree to estimate its orientation. Instead, each leaf computes the
-extreme projections of its vertices along a fixed set of axes. These compact
-extrema are merged bottom-up, with each parent combining the values of its
-children, so that every node obtains a small proxy of its subtree. The
-\gls{obb} orientation of each node is then derived from this proxy alone. A
-subsequent fitting step, in which every vertex independently traverses the path
-to the root and tightens the extents of the \glspl{obb} it passes through,
-ensures that each \gls{obb} fully encloses its geometry. Because the node
-linkage of the original tree is never modified, the transformation operates as a
-post-processing step on top of any existing \gls{bvh} builder, including the
-fast GPU-based construction methods discussed above.
+Applying this extraction independently to every node of a hierarchy, however, would process the same geometry repeatedly at different levels of the tree. The key insight of their agglomerative extension is that a node does not need its complete subtree to estimate its orientation. Instead, each leaf computes the extreme projections of its vertices along a fixed set of axes. These compact extrema are merged bottom-up, with each parent combining the values of its children, so that every node obtains a small proxy of its subtree. The \gls{obb} orientation of each node is then derived from this proxy alone. A subsequent fitting step, in which every vertex independently traverses the path to the root and tightens the extents of the \glspl{obb} it passes through, ensures that each \gls{obb} fully encloses its geometry. Because the node linkage of the original tree is never modified, the transformation operates as a post-processing step on top of any existing \gls{bvh} builder, including the fast GPU-based construction methods discussed above.
 
-The evaluation of Vitsas et al. shows that the traversal gains depend strongly
-on the scene. For geometry dominated by thin, curved structures, such as fur,
-\glspl{obb} reduced the average number of bounding-volume tests roughly
-tenfold and accelerated ray tracing by more than an order of magnitude for
-secondary rays, while scenes dominated by axis-aligned geometry saw little or no
-improvement. These gains come at the cost of a conversion pass, additional
-memory for the oriented bounds, and a transformation of each ray into the local
-frame of every visited node during traversal.
+The evaluation of Vitsas et al. shows that the traversal gains depend strongly on the scene. For geometry dominated by thin, curved structures, such as fur, \glspl{obb} reduced the average number of bounding-volume tests roughly tenfold and accelerated ray tracing by more than an order of magnitude for secondary rays, while scenes dominated by axis-aligned geometry saw little or no improvement. These gains come at the cost of a conversion pass, additional memory for the oriented bounds, and a transformation of each ray into the local frame of every visited node during traversal.
 
-A remaining limitation, acknowledged by the authors, is that the primitive
-grouping of the reused hierarchy was optimized for \glspl{aabb} and is
-therefore not necessarily well suited for \glspl{obb}. This observation
-motivated later methods that incorporate tighter bounding volumes into the
-hierarchy construction itself.
+A remaining limitation, acknowledged by the authors, is that the primitive grouping of the reused hierarchy was optimized for \glspl{aabb} and is therefore not necessarily well suited for \glspl{obb}. This observation motivated later methods that incorporate tighter bounding volumes into the hierarchy construction itself.
 
 \section{Conclusion}
 
