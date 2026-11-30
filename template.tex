@@ -69,8 +69,9 @@
 \newacronym{obb}{OBB}{Oriented Bounding Box}
 \newacronym[longplural={Axis-Aligned Bounding Boxes}]{aabb}{AABB}{Axis-Aligned Bounding Box}
 \newacronym{sah}{SAH}{Surface Area Heuristic}
-\newacronym{kdop}{k-DOP}{k-Discrete Oriented Polytope}
+\newacronym{kdop}{k-DOP}{k-sided discrete orientation polytopes}
 \newacronym{sobb}{SOBB}{Skewed Oriented Bounding Box}
+\newacronym{ploc}{PLOC}{Parallel Locally Optimal Clustering}
 
 %% In preprint mode you may define your own headline. If not, the default IEEE copyright message will appear in preprint mode.
 %\preprinttext{To appear in an IEEE VGTC sponsored conference.}
@@ -142,9 +143,9 @@ Ray tracing has become an increasingly important technique in computer graphics 
 
 Advances in GPU architectures and dedicated ray tracing hardware have significantly improved its performance, enabling ray tracing in more complex and interactive scenes. Nevertheless, efficiently determining ray-geometry intersections remains a fundamental challenge.
 
-\Glspl{bvh} are widely used to address this problem. Traditionally, these structures rely on \Glspl{aabb}, which allow efficient intersection tests but may poorly approximate certain geometric configurations. This has motivated research into tighter bounding volumes that can reduce unnecessary intersection tests while maintaining efficient traversal.
+\Glspl{bvh} are widely used to address this problem \cite{https://doi.org/10.1111/cgf.142662}. Traditionally, these structures rely on \Glspl{aabb}, which allow efficient intersection tests but may poorly approximate certain geometric configurations. This has motivated research into tighter bounding volumes that can reduce unnecessary intersection tests while maintaining efficient traversal.
 
-This paper reviews the evolution of bounding volume techniques for ray tracing, from classical approaches to recent developments involving \Gls{obb}, \Gls{kdop}, and other advanced representations. Particular attention is given to the trade-offs between bounding volume tightness, traversal efficiency, construction cost, and hardware compatibility.
+This paper reviews the evolution of bounding volume techniques for ray tracing, from classical approaches to recent developments involving \Gls{obb}, \gls{kdop}, and other advanced representations. Particular attention is given to the trade-offs between bounding volume tightness, traversal efficiency, construction cost, and hardware compatibility.
 
 \section{Early Bounding Volume Hierarchies}
 By 1980, researchers had already recognized that a naive ray tracing algorithm that tests every ray against every object in a scene is not feasible for anything but the simplest scenes. Since the number of intersection tests grows linearly with the number of objects in the scene, the cost quickly becomes prohibitive as scene complexity increases \cite{10.1145/800250.807479}.
@@ -218,13 +219,13 @@ The most widely used bounding volume in \glspl{bvh} is the \gls{aabb} \cite{http
 
 Despite their limitations in geometric tightness, \glspl{aabb} are attractive for ray tracing because of their inexpensive intersection tests. However, the efficiency of a \gls{bvh} does not depend only on the bounding volumes themselves, but also on how geometric primitives are organized within the hierarchy.
 
-Wald \cite{4342588} discussed the challenges of constructing efficient \glspl{bvh} for interactive applications. In dynamic scenes, where objects move or change shape, acceleration structures need to be updated frequently. This creates a trade-off between structures that can be constructed quickly but are less efficient to traverse and structures that provide better traversal performance but require more construction time.
+Wald \cite{4342588} discussed the challenges of constructing efficient \glspl{bvh} for interactive applications. In dynamic scenes, where objects move or change shape, acceleration structures need to be updated frequently. This creates a trade-off between structures that can be constructed quickly but are less efficient to traverse and structures that provide better traversal performance but require more construction time \cite{https://doi.org/10.1111/cgf.142662}.
 
-One approach to this problem is \gls{bvh} refitting, which updates the bounding volumes without rebuilding the entire hierarchy. However, refitting does not change the structure of the hierarchy and can therefore reduce traversal efficiency when the geometry changes significantly.
+One approach to this problem is \gls{bvh} refitting, which updates the bounding volumes without rebuilding the entire hierarchy \cite{https://doi.org/10.1111/cgf.142662}. However, refitting does not change the structure of the hierarchy and can therefore reduce traversal efficiency when the geometry changes significantly.
 
 Rather than relying on refitting, Wald investigated how to construct high-quality \glspl{bvh} efficiently from scratch. His approach adapted techniques previously used for k-d trees, which are acceleration structures that recursively partition space using axis-aligned planes. In contrast, \glspl{bvh} divide geometric primitives into groups enclosed by bounding volumes.
 
-The \gls{sah} estimates the traversal cost of a candidate split from the surface areas of the resulting child volumes and the number of primitives they contain. Wald accelerated \gls{sah}-based construction using binning, where primitives are temporarily grouped into a fixed number of bins. Instead of evaluating every possible split position, only the boundaries between these bins are considered, reducing construction time while maintaining good traversal performance.
+The \gls{sah} estimates the traversal cost of a candidate split from the surface areas of the resulting child volumes and the number of primitives they contain \cite{https://doi.org/10.1111/cgf.142662}. Wald accelerated \gls{sah}-based construction using binning, where primitives are temporarily grouped into a fixed number of bins. Instead of evaluating every possible split position, only the boundaries between these bins are considered, reducing construction time while maintaining good traversal performance.
 
 Following the work on efficient \gls{bvh} construction, Karras and Aila \cite{FastParallelBVHConstruction} proposed a massively parallel construction algorithm using GPUs. Unlike Wald's approach, which selected suitable splits during construction, their method first constructed a \gls{bvh} quickly and then improved its quality by restructuring small parts of the hierarchy, called treelets. By optimizing these treelets in parallel, they were able to significantly improve traversal performance while keeping construction times low. Averaged over 20 test scenes, their trees achieved over 90\% of the ray tracing performance of the best offline construction method, demonstrating that efficient GPU-based construction can produce high-quality \glspl{bvh}.
 
@@ -243,16 +244,47 @@ In direct comparisons with \gls{aabb}-based hierarchies, their \glspl{obb} appro
 While Gottschalk et al. demonstrated the potential of \gls{obb} hierarchies, their efficient construction long remained an open problem. 
 
 \subsection{Parallel Transformation of BVHs into OBB Trees}
+As illustrated in \cref{fig:aabb_vs_obb}, an \gls{obb} can be rotated to follow the orientation of the enclosed geometry, reducing the amount of empty space compared to an \gls{aabb}. Unlike the slab-based approach of Kay and Kajiya, illustrated in \cref{fig:slabs}, an \gls{obb} uses three pairs of mutually perpendicular planes that rotate together. Kay and Kajiya instead used multiple predefined plane-normal directions, allowing more flexible bounding-volume shapes.
 
-Vitsas et al. \cite{https://doi.org/10.1111/cgf.14758} addressed this problem in two steps: they first accelerated the extraction of a single tight \gls{obb}, and then extended this extraction to transform an entire existing hierarchy in parallel. 
+Vitsas et al. \cite{https://doi.org/10.1111/cgf.14758} investigated how to construct \gls{obb} hierarchies efficiently by first accelerating the extraction of individual \glspl{obb} and then extending this approach to entire hierarchies.
 
-Determining a tight \gls{obb} requires estimating a suitable orientation for the enclosed geometry. Exact algorithms are too expensive for practical use, and statistical estimates of the dominant directions, such as principal component analysis, have limited accuracy; small orientation errors can propagate and accumulate when constructing a hierarchy. Vitsas et al. therefore built on DiTO \cite{Larsson2011DiTO}, an approximate algorithm that estimates the orientation from a small number of extreme points of the geometry: extreme points along predefined directions define a large base triangle, on which two opposing tetrahedra are constructed, and the best orientation is selected among candidates derived from this ditetrahedron. Since these steps operate on comparatively few points, the authors could map the algorithm to the GPU, where many points are processed simultaneously. For standalone \gls{obb} extraction from large point sets, this parallelization achieved an average speedup of 15.7$\times$ over the reference CPU implementation, with the largest inputs benefiting most.
+Determining a tight \gls{obb} requires finding a suitable orientation for the enclosed geometry, which can be computationally expensive. Vitsas et al. therefore adapted DiTO \cite{Larsson2011DiTO}, an approximate algorithm that estimates an orientation using a small number of extreme points. By implementing this method in parallel on the GPU, they achieved an average speedup of 15.7$\times$ over the reference CPU implementation for standalone \gls{obb} extraction.
 
-Applying this extraction independently to every node of a hierarchy, however, would process the same geometry repeatedly at different levels of the tree. The key insight of their agglomerative extension is that a node does not need its complete subtree to estimate its orientation. Instead, each leaf computes the extreme projections of its vertices along a fixed set of axes. These compact extrema are merged bottom-up, with each parent combining the values of its children, so that every node obtains a small proxy of its subtree. The \gls{obb} orientation of each node is then derived from this proxy alone. A subsequent fitting step, in which every vertex independently traverses the path to the root and tightens the extents of the \glspl{obb} it passes through, ensures that each \gls{obb} fully encloses its geometry. Because the node linkage of the original tree is never modified, the transformation operates as a post-processing step on top of any existing \gls{bvh} builder, including the fast GPU-based construction methods discussed above.
+However, independently computing an \gls{obb} for every node would repeatedly process the same geometry at different hierarchy levels. To avoid this, they proposed a bottom-up approach in which leaf nodes compute extreme-point information that is then combined by their parent nodes. This allows each node to estimate a suitable orientation without processing its entire subtree again. A subsequent fitting step ensures that the resulting \glspl{obb} fully enclose their geometry. Since the original hierarchy remains unchanged, this method can be applied to existing \glspl{bvh} as a post-processing step.
 
-The evaluation of Vitsas et al. shows that the traversal gains depend strongly on the scene. For geometry dominated by thin, curved structures, such as fur, \glspl{obb} reduced the average number of bounding-volume tests roughly tenfold and accelerated ray tracing by more than an order of magnitude for secondary rays, while scenes dominated by axis-aligned geometry saw little or no improvement. These gains come at the cost of a conversion pass, additional memory for the oriented bounds, and a transformation of each ray into the local frame of every visited node during traversal.
+Their experiments showed that the benefits depend strongly on the scene. For thin, curved geometry such as fur, their \gls{obb} hierarchies reduced the number of bounding-volume tests by approximately a factor of ten and achieved more than an order-of-magnitude speedup for secondary rays in some cases. However, scenes with mostly axis-aligned geometry showed little improvement. Furthermore, the transformation requires additional construction time and memory, while ray intersection tests become more expensive.
 
-A remaining limitation, acknowledged by the authors, is that the primitive grouping of the reused hierarchy was optimized for \glspl{aabb} and is therefore not necessarily well suited for \glspl{obb}. This observation motivated later methods that incorporate tighter bounding volumes into the hierarchy construction itself.
+An important limitation is that the original hierarchy was constructed using \glspl{aabb}, meaning its primitive grouping is not necessarily optimal for \glspl{obb}. This leaves room for approaches that consider tighter bounding volumes during hierarchy construction rather than converting an existing hierarchy afterward.
+
+\begin{figure}[tb]
+    \centering
+    \includegraphics[
+        width=\columnwidth,
+        alt={Comparison of an axis-aligned bounding box and an oriented bounding box enclosing the same object.}
+    ]{AABB_vs_OBB.png}
+    \caption{Comparison of an axis-aligned bounding box (left) and an oriented bounding box enclosing the same object (right).}
+    \label{fig:aabb_vs_obb}
+\end{figure}
+
+
+
+\subsection{SAH-Optimized k-DOP Hierarchies}
+%In previous chapters, we have already seen \glspl{sah} used to optimize the construction of \glspl{bvh}. 
+The geometric principle behind \glspl{kdop} closely resembles the slab-based bounding volumes introduced by Kay and Kajiya. Both use a predefined set of normal directions and pairs of parallel planes to enclose geometry. In fact, the bounding volumes in \cref{fig:slabs} can be interpreted as two-dimensional 4-DOP and 8-DOP representations, respectively. Modern approaches build on this geometric principle by investigating how such volumes can be incorporated into efficient \gls{bvh} construction \cite{10.1145/3675391}. 
+
+K{\'a}{\v c}erik and Bittner \cite{10.1145/3675391} proposed a method for constructing \glspl{bvh} using \glspl{kdop} that optimizes the hierarchy according to the \gls{sah}. Although \glspl{kdop} can provide tighter approximations of geometry than \glspl{aabb}, computing their surface area is considerably more expensive. Since the \gls{sah} requires evaluating the surface area of many candidate bounding volumes during construction, this presents a major obstacle to efficient \gls{kdop}-based hierarchy construction.
+
+To address this problem, the authors proposed two algorithms that exploit the predefined normal directions of \glspl{kdop}. The first, face clipping, constructs the faces of a \gls{kdop} by initializing each face using the corresponding \gls{aabb} and clipping it against the remaining bounding planes. The resulting faces are then used to calculate the total surface area. 
+
+The second algorithm, corner cutting, is specialized for 14-DOPs with six axis-aligned and eight diagonal bounding planes. These planes can be interpreted as an \gls{aabb} whose eight corners are cut off by additional diagonal planes. Instead of explicitly constructing each face, the algorithm first calculates the surface area of the original \gls{aabb} and then accounts for the area changes caused by cutting its corners. Since neighboring cuts may overlap, a final correction is applied to avoid overestimating the reduction in surface area.
+
+With these algorithms, K{\'a}{\v c}erik and Bittner were able to construct \gls{kdop}-based \glspl{bvh} that are optimized according to the \gls{sah}. They proposed three different construction strategies. The first follows the same general idea as Vitsas et al. \cite{https://doi.org/10.1111/cgf.14758}: an existing \gls{aabb}-based hierarchy is transformed into a \gls{kdop}-based hierarchy while preserving its topology. This transformation proceeds bottom-up, starting at the leaf nodes, where \glspl{kdop} are fitted to the enclosed geometry. The bounding volumes of internal nodes are then obtained by merging those of their children until the root is reached.
+
+Their second approach addresses the limitation of preserving an \gls{aabb}-optimized hierarchy. Since the \gls{sah} evaluates potential primitive groupings based on bounding-volume surface areas, a grouping that appears inefficient with \glspl{aabb} may be more suitable when enclosed by tighter \glspl{kdop}. To account for this difference, K{\'a}{\v c}erik and Bittner  adapted PLOC++ \cite{10.1145/3543867}, a parallel bottom-up \gls{bvh} construction algorithm that repeatedly merges nearby clusters. Instead of using the surface area of the combined \gls{aabb} to evaluate potential merges, they use the surface area of the corresponding 14-DOP, computed with their corner-cutting algorithm. This allows the choice of primitive groupings, and therefore the resulting hierarchy, to reflect the geometry of the bounding volumes used during traversal.
+
+Their third approach added extended the functionality of DiTO \cite{Larsson2011DiTO} by adding 14-DOP input support. 
+
+
 
 \section{Conclusion}
 
@@ -262,12 +294,12 @@ A remaining limitation, acknowledged by the authors, is that the primitive group
 
 \section*{Supplemental Materials}
 
-\Cref{fig:teaser} and \Cref{fig:slabs} were generated programmatically using Blender. The corresponding Python scripts and instructions for reproducing the visualizations are available at \url{https://github.com/Konstiu/Seminar_in_Visual_Computing/tree/main/scripts}.
+\Cref{fig:teaser}, \Cref{fig:slabs} and \Cref{fig:aabb_vs_obb} were generated programmatically using Blender. The corresponding Python scripts and instructions for reproducing the visualizations are available at \url{https://github.com/Konstiu/Seminar_in_Visual_Computing/tree/main/scripts}.
 
 
 \section*{Figure Credits}
 
-\Cref{fig:teaser} and \Cref{fig:slabs} were created by the author using Blender.
+\Cref{fig:teaser}, \Cref{fig:slabs} and \Cref{fig:aabb_vs_obb} were created by the author using Blender.
 
 \printglossary[
     type=\acronymtype,
