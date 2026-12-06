@@ -155,7 +155,7 @@ Rubin and Whitted \cite{10.1145/800250.807479} proposed a hierarchical data stru
 A binary BVH containing $n$ primitives, with each primitive referenced exactly once, consists of at most $2n-1$ nodes. Consequently, assuming a constant storage cost per node, the memory consumption of the hierarchy is $O(n)$ \cite{https://doi.org/10.1111/cgf.142662}.
 
 Kay and Kajiya \cite{10.1145/15922.15916} observed that the arbitrary orientation of parallelepipeds adds overhead to every intersection test, and therefore sought a bounding volume that is both tighter and cheaper to test against. They proposed bounding volumes constructed from planes, and reported their method to be several times faster than previous approaches.
-They describe a plane using $Ax + By + Cz - d = 0$,  where the plane's normal vector is defined as $\hat{P}_i = (A,B,C)^{\mathsf T}$.
+They described a plane using $Ax + By + Cz - d = 0$,  where the plane's normal vector is defined as $\hat{P}_i = (A,B,C)^{\mathsf T}$.
 
 Pairs of parallel planes form slabs that bound the object from opposite sides, where $d$ denotes the offset of a plane from the origin. For each orientation $\hat{P}_i$, the offsets $d_i^{\mathrm{near}}$ and $d_i^{\mathrm{far}}$ are chosen to lie tightly against the geometry. Combining an arbitrary number of such slabs yields a bounding volume that can approximate the convex hull of an object arbitrarily tightly, as illustrated in \cref{fig:slabs} (right). To test a ray against these planes, the ray is defined as $ R = \hat{a}t + b$, where $\hat{a}$ is the ray direction, $b$ the ray origin, and $t$ a scalar parameter. The intersection of the ray with a plane is then calculated as
 
@@ -287,7 +287,18 @@ Their third approach extended the functionality of DiTO \cite{Larsson2011DiTO} b
 
 The evaluation of these three approaches showed that face clipping had a speed of 0.27 MVolumes per second and corner cutting achieved 15 MVolumes per second, in comparison AABB achieved 180 MVolumes per second. The authors also evaluated cddlib and vEnum3D, two vertex-enumeration implementations, which achieved 0.01 and 0.07 MVolumes per second, respectively.
 
-While this approach seems promising, the authors also identify several limitations. In particular, the benefits of tighter bounding volumes depend strongly on the scene geometry. In scenes with mostly axis-aligned geometry, tighter bounding volumes provide only small reductions in surface area. Consequently, the additional computational cost of ray-volume intersection tests may outweigh these benefits, resulting in lower ray tracing performance. In contrast, scenes containing many elongated and diagonally oriented triangles, benefit significantly from tighter bounding volumes, leading to improved traversal performance.
+While this approach seems promising, the authors also identified several limitations. In particular, the benefits of tighter bounding volumes depend strongly on the scene geometry. In scenes with mostly axis-aligned geometry, tighter bounding volumes provide only small reductions in surface area. Consequently, the additional computational cost of ray-volume intersection tests may outweigh these benefits, resulting in lower ray tracing performance. In contrast, scenes containing many elongated and diagonally oriented triangles, benefit significantly from tighter bounding volumes, leading to improved traversal performance.
+
+\subsection{Skewed Oriented Bounding Boxes for Ray Tracing}
+K{\'a}{\v c}erik and Bittner also introduced Skewed Oriented Bounding Boxes (SOBB) \cite{https://doi.org/10.1111/cgf.70062}, a bounding volume representation that generalizes OBBs by allowing the three pairs of bounding planes to be skewed relative to each other. This allows SOBBs to approximate certain geometric configurations more tightly than conventional OBBs. Their construction method builds on the previously discussed k-DOP techniques. First, an AABB-based BVH is constructed. The hierarchy is then transformed in a bottom-up pass, where a high-degree k-DOP is fitted to the geometry of each node. From this temporary representation, three pairs of bounding planes are selected to form a tightly fitting SOBB. The motivation for this approach stems from the observation that many geometric configurations can be approximated more tightly by skewed planes than by mutually perpendicular ones. 
+
+To tightly fit the geometry, the authors proposed three strategies with varying complexity. 
+The first strategy evaluates all possible combinations of three pairs of planes from the fitted k-DOP and selects the combination that yields the smallest surface area. This exhaustive search has a complexity of $O(k^3)$ and finds the minimum-surface-area SOBB among the candidate orientations provided by the k-DOP. 
+
+To reduce the computational cost, they proposed a second strategy that selects the normal of the narrowest slab of the fitted k-DOP as the first pair of planes. The remaining two slab orientations are then selected by evaluating all possible combinations of the remaining candidates, resulting in a complexity of $O(k^2)$. 
+
+Finally, the third strategy further reduces the complexity to $O(k)$ by selecting the three slab orientations sequentially. Similar to the second strategy, it starts by choosing the normal of the narrowest slab. The second orientation is selected by minimizing the area of a parallelogram formed by the first two slab orientations, taking their widths and the angle between their normals into account. Finally, the third orientation is chosen by evaluating the remaining candidates and selecting the one that produces the SOBB with the smallest surface area.
+
 
 \section{Conclusion}
 
